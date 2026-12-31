@@ -48,6 +48,123 @@ DRUID_FLIGHT = {272: (11800, (7795.36, -2400.29, 489.52)), 30: (11798, (7785.46,
 SHIPWRECKS = ((-2563.15, -4305, -18.8), (-2503.76, -4335.51, -10.1), (-2597.8, -4356.95, -15.2), (-2705.81, -4468.4, -9.3),
               (-2761.82, -4496.42, -21.1), (-2738.74, -4420.66, -11.2), (-2738.53, -4376.88, -20))
 LOOT_ALL = "for i = GetNumLootItems(), 1, -1 do LootSlot(i) end"
+# Steps repeated until the quest has what it needs: {quest: [(kind, main values, options)]}
+#   get    collect items that something in the world drops
+#   use    use the items at a place; the enemy that appears is fought and looted
+#   fight  use an item on an enemy, "dead" on its corpse, "aura" while the player has that aura
+#   click  use objects or creatures, with a gossip option or something to buy
+#   hunt   kill the enemies and open the objects until the item is there
+#   kill   kill the enemies until the quest is complete
+#   wait   stand still while an event runs, "retry" abandons the quest when it is over and nothing came of it
+STEPS = {
+    611: [("use", (4027,), {"at": ("o", 2576), "mob": 2624, "dive": (0, -12130, 954, 4.9)})],
+    746: [("get", (4702, 5), {}), ("use", (4702,), {"at": "forge", "times": 5, "wait": 4})],
+    778: [("wait", 90, {"mob": 2919, "retry": 1})],
+    881: [("use", (10327,), {"at": ("o", 164651), "mob": 3475})],
+    882: [("get", (10338, 1), {}), ("use", (10338,), {"at": ("o", 164644), "mob": 3257})],
+    1126: [("click", ("o", 178553), {"mob": 13301, "wait": 15})],
+    1136: [("get", (5810, 1), {}), ("use", (5810,), {"at": (0, 234, -239, 147.6), "mob": 4504})],
+    1195: [("get", (5867, 1), {}), ("use", (5867,), {"at": ("o", 177278), "wait": 5})],
+    1435: [("fight", (6436, 4663, 4664, 4665, 4666, 4667), {"hp": 40})],
+    1713: [("wait", 120, {"mob": 6239, "retry": 1})],
+    1719: [("use", (), {"at": (1, -1679.3, -4328.96, 2.59), "wait": 5}),
+           ("use", (), {"at": (1, -1725, -4342, 6.2), "mob": 6238, "wait": 60})],
+    1955: [("wait", 90, {"mob": 6549, "retry": 1})],
+    1957: [("wait", 120, {"mob": 6550, "retry": 1})],
+    2987: [("click", ("o", 144050), {"item": 9466, "loot": 144064, "range": 4})],
+    3062: [("get", (9530, 1), {}), ("use", (9530,), {"at": ("o", 144569), "mob": 8075})],
+    3883: [("use", (11132,), {"at": (1, -7954, -1317, -312.5), "wait": 5})],
+    4022: [("click", ("n", 9459), {"gossip": "1,1", "mob": 9461, "wait": 10}),
+           ("click", ("n", 9459), {"gossip": "2,1", "mob": 9461, "wait": 10})],
+    4291: [("visit", (1726, 1727, 1728, 1729, 1730, 1731, 1732, 1733, 1734, 1735, 1736, 1737, 1738, 1739, 1740), {"mob": 9683})],
+    4292: [("open", 11568, {}), ("use", (11569, 11570), {"at": ("o", 169217), "mob": 9684})],
+    4296: [("click", ("o", 169294), {"gossip": "1"})],
+    4512: [("open", 11912, {}), ("fight", (11914, 7086), {"dead": 1, "goal": 11947}),
+           ("fight", (11948, 7092), {"dead": 1, "goal": 11949})],
+    4642: [("fight", (12288, 6557), {"mob": 9621, "wait": 5})],
+    4726: [("fight", (12284, 7047, 7048, 7049), {"hp": 90, "loot": 175264})],
+    4763: [("use", (12346,), {"at": (1, 6363, 369, 22.2), "wait": 5, "unless": 12347}), ("get", (12342, 1), {}),
+           ("get", (12343, 1), {}), ("get", (12341, 1), {}),
+           ("use", (12347,), {"at": ("o", 1930, 6869, -519), "mob": 10373, "loot": 177624})],
+    5088: [("use", (12785,), {"at": ("o", 175944), "mob": 10882})],
+    5381: [("click", ("o", 176581), {"item": 14523, "mob": 11876, "wait": 5}), ("click", ("o", 176581), {"mob": 11876, "wait": 5})],
+    5781: [("click", ("o", 177675), {"mob": 11886, "wait": 30})],
+    6027: [("click", ("o", 177673), {"item": 15766, "mob": 12369, "wait": 5}), ("click", ("o", 177673), {"mob": 12369, "wait": 10})],
+    7003: [("fight", (18904, 5357, 5358, 5359, 5360, 5361), {})],
+    7840: [("click", ("o", 179910), {"mob": 14748, "wait": 10})],
+    9174: [("use", (22675,), {"at": ("o", 181157), "mob": 16292, "dive": "giver"})],
+    9361: [("get", (23270, 8), {}), ("use", (23268,), {"times": 8, "with": 23270, "wait": 4})],
+    9383: [("fight", (23417, 16975), {"hp": 30, "loot": 181574})],
+    9457: [("use", (23680,), {"at": ("o", 181636), "mob": 17207})],
+    9508: [("use", (23751,), {"at": ("o", 181699), "mob": 17359})],
+    9670: [("kill", (17680,), {})],
+    9678: [("click", ("o", 181956), {"mob": 17716, "wait": 10})],
+    9853: [("get", (24502, 7), {}), ("use", (24502,), {"at": ("o", 182182), "mob": 18182})],
+    10173: [("use", (29207,), {"at": ("o", 184143), "mob": 19493})],
+    10226: [("fight", (28547, 18865, 18881), {"loot": 183933})],
+    10278: [("use", (29027,), {"at": (530, -1459, 3078, -19.4), "mob": 20145})],
+    10518: [("get", (30416, 1), {}), ("use", (30416,), {"at": ("o", 184704), "mob": 20116})],
+    10526: [("click", ("o", 184729), {"mob": 21319, "wait": 10})],
+    10538: [("get", (30425, 12), {}), ("click", ("o", 184722), {"item": 30425, "times": 12, "range": 6})],
+    10565: [("get", (30561, 1), {}), ("use", (30561,), {"at": ("o", 184829), "wait": 8})],
+    10567: [("get", (30704, 6), {}), ("use", (30704,), {"at": (530, 3176, 5349, 146.1), "mob": 21767})],
+    10583: [("click", ("n", 21727), {"gossip": "1"})],
+    10601: [("click", ("n", 21725), {"gossip": "1"})],
+    10609: [("click", ("o", 184867), {"wait": 2, "then": (30742, 20021, 21817, 21820, 21821), "range": 5})],
+    10675: [("hunt", (30890, 20609, 20601, 20614, 21057), {"objects": (185033,)})],
+    10782: [("wear", 31360, {"at": ("n", 17008), "wait": 15})],
+    10867: [("hunt", (30890, 20609, 20601, 20614, 21057), {"objects": (185033,)})],
+    10896: [("kill", (22095, 22307, 22419), {})],
+    10915: [("click", ("o", 184999), {"mob": 22452, "wait": 10})],
+    10924: [("fight", (31815, 18884), {})],
+    10930: [("click", ("n", 22105), {"item": 31825, "mob": 22038, "wait": 20})],
+    11159: [("click", ("o", 186332), {"item": 33091, "mob": 23786, "wait": 5})],
+    11161: [("fight", (33088, 4328, 4329, 4331), {"dead": 1})],
+    11244: [("click", ("o", 186565), {"near": ("n", 24077), "wait": 1})],
+    11279: [("click", ("n", 23777), {"item": 33418, "mob": 24160, "wait": 3})],
+    11296: [("kill", (24210,), {})],
+    11300: [("hunt", (33545, 24213, 24215, 24214, 23931), {"objects": (186640,), "near": ("n", 24151)})],
+    11301: [("fight", (33554, 23967), {"dead": 1})],
+    11306: [("use", (34023, 33614, 33616), {"at": ("o", 186656), "wait": 4, "any": 1}),
+            ("use", (33615, 33616), {"at": ("o", 186657), "wait": 4, "any": 1})],
+    11464: [("click", ("n", 24539), {"gossip": "1", "wait": 5, "mob": 24539}), ("click", ("n", 24539), {"gossip": "1", "wait": 3})],
+    11470: [("click", ("o", 186946), {"item": 34124, "range": 20, "wait": 8})],
+    11476: [("click", ("n", 26503), {"goal": 35803}), ("click", ("n", 24539), {"gossip": "1", "buy": 35813}),
+            ("click", ("n", 24539), {"gossip": "2", "buy": 35813})],
+    11483: [("get", (34133, 1), {}), ("get", (34134, 1), {}), ("click", ("n", 24040), {"text": "ingot", "goal": 34135})],
+    11571: [("fight", (34598, 25226), {"dead": 1})],
+    11795: [("click", ("n", 25841), {"gossip": "1"}), ("click", ("n", 25841), {"gossip": "2"})],
+    11879: [("hunt", (35234, 25881, 25802), {"objects": (188066,)})],
+    11894: [("get", (35288, 5), {}), ("use", (35288,), {"at": ("n", 32544, 4034, 4502), "times": 5, "wait": 4})],
+    11961: [("click", ("n", 26219), {"gossip": "1", "dive": "giver"})],
+    11999: [("click", ("n", 26477), {})],
+    12000: [("click", ("n", 26477), {})],
+    12007: [("click", ("o", 188458), {"gossip": "1"})],
+    12017: [("use", (35838,), {"at": ("o", 188370), "mob": 26510, "dive": "giver"})],
+    12069: [("use", (36760,), {"at": ("n", 26777), "wait": 30}), ("hunt", (36759, 26608), {"objects": (188462,)})],
+    12075: [("click", ("n", 26809), {})],
+    12076: [("fight", (36775, 26358), {"aura": 47447})],
+    12078: [("click", ("n", 26359), {"item": 36771, "range": 10, "loot": 190510, "wait": 3})],
+    12125: [("fight", (36827, 26411), {"hp": 50})],
+    12126: [("fight", (36835, 26926), {"hp": 50})],
+    12127: [("fight", (36847, 26283), {"hp": 50})],
+    12227: [("click", ("o", 188666), {"gossip": "1", "wait": 10})],
+    12510: [("get", (38323, 3), {"unless": 38324}), ("use", (38323,), {"wait": 5, "unless": 38324}),
+            ("use", (38324,), {"at": ("n", 16570, 4982, -2914), "mob": 28118})],
+    12575: [("click", ("o", 190578), {"goal": 38601, "wait": 5}), ("wait", 45, {"mob": 28105, "at": ("o", 190578)})],
+    12605: [("click", ("n", 28389), {})],
+    12606: [("kill", (28413,), {})],
+    12629: [("get", (38686, 5), {}), ("click", ("n", 29856), {"goal": 38687})],
+    12634: [("click", ("o", 190622), {"wait": 2, "loot": (190624, 190625, 190623)})],
+    12643: [("get", (38686, 5), {}), ("click", ("n", 29856), {"goal": 38687})],
+    12872: [("use", (44704,), {"at": ("n", 29806, 7992, -828), "mob": 29775})],
+    12928: [("use", (44704,), {"at": ("n", 29806, 7992, -828), "mob": 29775})],
+    13138: [("click", ("o", 193004), {"item": 43289, "range": 8, "wait": 8})],
+}
+GOSSIP_TEXT = ("local o = {GetGossipOptions()} for i = 1, #o, 2 do if strfind(strlower(o[i]), '%s') then "
+               "SelectGossipOption((i + 1) / 2) end end")
+# Quests that end at someone who only appears during the quest
+APPEARING = {12872: ("n", 29579, (571, 7989, -821, 968.3)), 12928: ("n", 29579, (571, 7989, -821, 968.3))}
 # Vendors standing in an instance entrance or another place full of elites
 UNREACHABLE_VENDORS = {2682, 2683}
 DATADB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datadb")
@@ -578,8 +695,208 @@ class Builder:
         self.swim(loop, here, start[1:3])
         return [opened, loop], region(*start[:3])
 
+    def needs(self, q):
+        """Condition that is true while the quest still misses something."""
+        r = self.quests[q]
+        if any(r["RequiredNpcOrGo%d" % i] for i in range(1, 5)):
+            return "HasQuest(%d) && !IsQuestCompleted(%d)" % (q, q)
+        items = ["GetItemCount(%d) < %d" % (r["RequiredItemId%d" % i], r["RequiredItemCount%d" % i])
+                 for i in range(1, 7) if r["RequiredItemId%d" % i] not in (0, None, r["StartItem"])]
+        return "HasQuest(%d) && " % q + (items[0] if len(items) == 1 else "(%s)" % " || ".join(items))
+
+    def places(self, kind, entries, start, limit=8):
+        """Where the creatures or objects stand, also those only seen by players on the quest."""
+        if any(self.spawn[kind].get(e) for e in entries):
+            return self.hotspots(kind, [e for e in entries if self.spawn[kind].get(e)], start)[:limit]
+        return sorted((p for e in entries for p in self.phased[kind].get(e, ())), key=lambda p: dist(start, p))[:limit]
+
+    def place(self, at, start):
+        if at == "forge":
+            return min((p for e, r in self.go.items() if r["type"] == 8 and r["Data0"] == 3
+                        for p in self.spawn["o"].get(e, ())), key=lambda p: dist(start, p))
+        if at[0] not in ("n", "o"):
+            return at
+        near = (start[0],) + tuple(at[2:]) if len(at) > 2 else start
+        return min(self.phased[at[0]][at[1]], key=lambda p: dist(near, p))
+
+    def step_list(self, q, start):
+        """Builds the entry of STEPS for a quest."""
+        need, r = self.needs(q), self.quests[q]
+        amount = {r["RequiredItemId%d" % i]: r["RequiredItemCount%d" % i] for i in range(1, 7)}
+        loop, seen, elite = ET.Element("While", Condition=need), [], False
+
+        def numbered(name, ids):
+            return {name + (str(n + 1) if n else ""): e for n, e in enumerate(ids)}
+
+        def spot(p):
+            return {"X": fmt(p[1]), "Y": fmt(p[2]), "Z": fmt(p[3])}
+
+        def after(parent, o, default):
+            mobs = o.get("mob") or ()
+            for _ in range(max(1, o.get("wait", default) // 15)):
+                self.step(parent, "WaitTimer", WaitTime=min(15, o.get("wait", default)) * 1000)
+                if mobs:
+                    self.step(parent, "InteractWith", MobId=mobs, MobState="Alive", Range=5, CollectionDistance=60, NumOfTimes=1,
+                              WaitForNpcs="False", WaitTime=1000)
+            loot = o.get("loot") or ()
+            for e in loot if isinstance(loot, tuple) else (loot,):
+                self.step(parent, "InteractWith", MobId=e, ObjectType="GameObject", Range=4, CollectionDistance=40, NumOfTimes=1,
+                          WaitForNpcs="False", Loot="True", WaitTime=2000)
+                self.lua(parent, LOOT_ALL, 1000)
+
+        def dive(parent, o, p):
+            shore = start if o["dive"] == "giver" else o["dive"]
+            ET.SubElement(parent, "RunTo", spot(shore))
+            self.step(parent, "ForcedDismount")
+            if shore[3] < 10:
+                self.swim(parent, shore[1:3], p[1:3])
+            self.step(parent, "MyCTM", X=fmt(p[1]), Y=fmt(p[2]), Z=fmt(p[3] + 2))
+            return shore
+
+        for kind, main, o in STEPS[q]:
+            goal = need
+            if "goal" in o:
+                goal = "HasQuest(%d) && GetItemCount(%d) < %d" % (q, o["goal"], amount[o["goal"]])
+            if "unless" in o:
+                goal += " && !HasItem(%d)" % o["unless"]
+            elite |= any(((self.npc.get(e) or {}).get("rank") or 0) in (1, 2, 3) for e in [o.get("mob")] +
+                         (list(main) if kind in ("fight", "hunt", "kill") else []))
+            if kind == "get":
+                item, count = main
+                sources = self.collect_sources(item, max(r["QuestLevel"], r["MinLevel"]), start)
+                if not sources:
+                    raise Skip("item has no open-world source (crafted, scripted or container)")
+                guard, p = self.collect_things("%s && GetItemCount(%d) < %d" % (goal, item, count), item, sources, start, count)
+                loop.append(guard)
+                seen.append(p)
+            elif kind == "open":
+                box = ET.SubElement(loop, "If", Condition="%s && HasItem(%d)" % (goal, main))
+                self.lua(box, "UseItemByName(%d)" % main, 2000)
+                self.lua(box, LOOT_ALL, 2000)
+                self.lua(box, LOOT_ALL, 1000)
+            elif kind == "use":
+                own = [o["with"]] if "with" in o else list(main)
+                have = (" || " if "any" in o else " && ").join("HasItem(%d)" % i for i in own)
+                part = ET.SubElement(loop, "If", Condition=goal + (" && (%s)" % have if own else ""))
+                back = None
+                if "at" in o:
+                    p = self.place(o["at"], start)
+                    seen.append(p)
+                    if "dive" in o:
+                        back = dive(part, o, p)
+                    else:
+                        ET.SubElement(part, "RunTo", spot(p))
+                self.step(part, "ForcedDismount")
+                for _ in range(o.get("times", 1)):
+                    for item in main:
+                        one = part if o.get("times", 1) == 1 and "any" not in o else ET.SubElement(
+                            part, "If", Condition="%s && HasItem(%d)" % (goal, o.get("with", item)))
+                        self.lua(one, "UseItemByName(%d)" % item, 1000)
+                        self.step(one, "WaitTimer", WaitTime=1000 * (o["wait"] if "mob" not in o and "wait" in o else 3))
+                if "mob" in o or not main:
+                    after(part, o, 10)
+                if back:
+                    self.step(part, "MyCTM", **spot(back))
+            elif kind == "visit":
+                for t in main:
+                    t = self.triggers[t]
+                    p = (t["map"], t["x"], t["y"], t["z"])
+                    part = ET.SubElement(loop, "If", Condition=goal)
+                    ET.SubElement(part, "RunTo", spot(p))
+                    after(part, o, 5)
+                    seen.append(p)
+            elif kind == "fight":
+                item, mobs = main[0], main[1:]
+                points = self.places("n", mobs, start)
+                seen.append(points[0])
+                for p in points:
+                    part = ET.SubElement(loop, "If", Condition="%s && HasItem(%d)" % (goal, item))
+                    how = {"HasAuraId": o["aura"]} if "aura" in o else {"MobHpPercentLeft": o.get("hp", 100)}
+                    self.step(part, "CombatUseItemOn", ItemId=item, NumOfTimes=1, MaxRange=20, WaitTime=1000,
+                              **numbered("MobId", mobs), **how, **spot(p))
+                    if "dead" in o:
+                        self.step(part, "WaitTimer", WaitTime=2000)
+                        self.step(part, "UseItemOn", QuestId=q, ItemId=item, ObjectType="Npc", MobState="Dead", NumOfTimes=1, Range=4,
+                                  CollectionDistance=40, WaitTime=4000, **numbered("MobId", mobs))
+                    after(part, o, 2)
+            elif kind == "click":
+                side, entries = main[0], main[1:]
+                near = o.get("near", main)
+                points = self.places(near[0], near[1:], start)
+                if not points:
+                    raise Skip("target is scripted or summoned")
+                seen.append(points[0])
+                for p in points:
+                    part = ET.SubElement(loop, "If", Condition=goal + (" && HasItem(%d)" % o["item"] if "item" in o else ""))
+                    where, back = spot(p), None
+                    if "dive" in o:
+                        back = dive(part, o, p)
+                    attrs = dict(numbered("MobId", entries), ObjectType="Npc" if side == "n" else "GameObject", Range=o.get("range", 4),
+                                 CollectionDistance=60, NumOfTimes=1, **where)
+                    if "dive" in o:
+                        attrs["Nav"] = "CTM"
+                    if "item" in o:
+                        for n in range(o.get("times", 1)):
+                            one = part if not n else ET.SubElement(part, "If", Condition="%s && HasItem(%d)" % (goal, o["item"]))
+                            self.step(one, "UseItemOn", QuestId=q, ItemId=o["item"], WaitTime=4000, **attrs)
+                    else:
+                        if "gossip" in o:
+                            attrs["GossipOptions"] = o["gossip"]
+                        if "buy" in o:
+                            attrs.update(BuyItemId=o["buy"], BuyItemCount=1)
+                        self.step(part, "InteractWith", WaitForNpcs="False", Loot="True", WaitTime=2000, **attrs)
+                        if "text" in o:
+                            self.lua(part, GOSSIP_TEXT % o["text"], 1000)
+                        elif side == "o":
+                            self.lua(part, LOOT_ALL, 1000)
+                    if "then" in o:
+                        self.step(part, "UseItemOn", QuestId=q, ItemId=o["then"][0], ObjectType="Npc", MobState="Alive", NumOfTimes=1,
+                                  Range=20, CollectionDistance=40, IgnoreCombat="True", WaitTime=2000, **numbered("MobId", o["then"][1:]))
+                    after(part, o, 2)
+                    if back:
+                        self.step(part, "MyCTM", **spot(back))
+            elif kind == "hunt":
+                item, mobs = main[0], main[1:]
+                near = o.get("near", ("n",) + mobs)
+                points = self.places(near[0], near[1:], start)
+                seen.append(points[0])
+                part = ET.SubElement(loop, "If", Condition=goal)
+                collect = self.step(part, "CollectThings", CollectItemId=item, CollectItemCount=amount[item], HuntingGroundRadius=120,
+                                    **numbered("MobId", mobs), **numbered("ObjectId", o.get("objects", ())), **spot(points[0]))
+                for p in points:
+                    ET.SubElement(collect, "Hotspot", spot(p))
+            elif kind == "kill":
+                points = self.places("n", [e for e in main if self.spawn["n"].get(e)], start, 1)
+                seen.append(points[0])
+                self.step(loop, "KillUntilComplete", QuestId=q, **numbered("MobId", main), **spot(points[0]))
+            elif kind == "wear":
+                p = self.place(o["at"], start)
+                seen.append(p)
+                part = ET.SubElement(loop, "If", Condition=goal)
+                ET.SubElement(part, "RunTo", spot(p))
+                self.step(part, "ForcedDismount")
+                self.lua(part, "CopilotBuddyHead = GetInventoryItemLink('player', 1) EquipItemByName(%d)" % main, 1000)
+                self.step(part, "WaitTimer", WaitTime=3000)
+                self.lua(part, "UseInventoryItem(1)", 1000)
+                self.step(part, "WaitTimer", WaitTime=o["wait"] * 1000)
+                self.lua(part, "if CopilotBuddyHead then EquipItemByName(CopilotBuddyHead) end", 1000)
+            elif kind == "wait":
+                p = self.place(o["at"], start) if "at" in o else start
+                seen.append(p)
+                ET.SubElement(loop, "RunTo", spot(p))
+                for _ in range(main // 15):
+                    after(ET.SubElement(loop, "If", Condition=goal), dict(o, wait=15), 15)
+                if "retry" in o:
+                    ET.SubElement(ET.SubElement(loop, "If", Condition=goal), "AbandonQuest", QuestId=str(q), QuestName=r["LogTitle"])
+        regions = {region(*p[:3]) for p in seen}
+        if len(regions) > 1:
+            raise Skip("objectives spread over several continents")
+        return [loop], regions.pop(), elite
+
     def special_steps(self, q, start, faction):
         """Steps for a quest that needs more than killing and looting, or None."""
+        if q in STEPS:
+            return ([],) + self.step_list(q, start)
         if q in ITEM_ON:
             return ([],) + self.item_on_steps(q, start) + (False,)
         if q in RIFT_SPAWNS:
@@ -726,7 +1043,7 @@ class Builder:
             return "seasonal event"
         if (r.get("SpecialFlags") or 0) & 17 or r["Flags"] & 0x9000:
             return "repeatable, daily or weekly"
-        for rel in (self.starters, self.enders):
+        for rel in (self.starters,) if q in APPEARING else (self.starters, self.enders):
             if not any(k == "i" or self.spawn[k].get(i) for k, i in rel[q]):
                 if any(k != "i" and i in self.instanced[k] for k, i in rel[q]):
                     return "npc inside an instance"
@@ -738,7 +1055,7 @@ class Builder:
         r = self.quests[q]
         name, ident = r["LogTitle"], str(q)
         giver = self.pick_owner(self.starters[q], faction)
-        ender = self.pick_owner(self.enders[q], faction, giver[2] if giver else None)
+        ender = APPEARING.get(q) or self.pick_owner(self.enders[q], faction, giver[2] if giver else None)
         if not ender:
             raise Skip("quest ender belongs to the other faction or is not spawned")
         if giver and dist(giver[2], ender[2]) > 1:
