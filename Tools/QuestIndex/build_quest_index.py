@@ -56,7 +56,7 @@ LOOT_ALL = "for i = GetNumLootItems(), 1, -1 do LootSlot(i) end"
 #   hunt   kill the enemies and open the objects until the item is there
 #   kill   kill the enemies until the quest is complete
 #   wait   stand still while an event runs, "retry" abandons the quest when it is over and nothing came of it
-#   special  let the SpecialQuest behavior do it, "elite" when it needs a strong character
+#   special  let the SpecialQuest behavior do it, "elite" when it needs a strong character, "minutes" when it takes long
 #   trade  collect samples on one continent and exchange them on the other, (sample, amount to carry, map, container)
 STEPS = {
     2242: [("special", None, {})],
@@ -75,7 +75,13 @@ STEPS = {
     12527: [("special", None, {})],
     12569: [("use", (38564,), {"at": (571, 5403.35, 4893.72, -198.03), "mob": 28317, "wait": 60})],
     12644: [("special", None, {})],
-    12713: [("special", None, {"elite": 1})],
+    12648: [("special", None, {})],
+    12649: [("special", None, {})],
+    12661: [("special", None, {"minutes": 60})],
+    12669: [("special", None, {"minutes": 45})],
+    12676: [("special", None, {"elite": 1, "minutes": 90})],
+    12677: [("special", None, {"elite": 1, "minutes": 45})],
+    12713: [("special", None, {"elite": 1, "minutes": 30})],
     12896: [("click", ("o", 191778), {"mob": 29851, "wait": 60})],
     12897: [("click", ("o", 191779), {"mob": 29851, "wait": 60})],
     611: [("use", (4027,), {"at": ("o", 2576), "mob": 2624, "dive": (0, -12130, 954, 4.9)})],
@@ -188,6 +194,10 @@ GOSSIP_TEXT = ("local o = {GetGossipOptions()} for i = 1, #o, 2 do if strfind(st
 APPEARING = {12872: ("n", 29579, (571, 7989, -821, 968.3)), 12928: ("n", 29579, (571, 7989, -821, 968.3)),
              12896: ("n", 29799, (571, 7681, 1523, 850)), 12897: ("n", 29795, (571, 7585, 1483, 850))}
 GUNSHIP = (12896, 12897)
+# Quests that end inside Voltarus, the bot has to leave it before it can turn them in
+VOLTARUS = (12661, 12669, 12676, 12677, 12713)
+# Quests that SpecialQuest takes and turns in while it does another one: {quest: that other quest}
+WITHIN = {12663: 12661, 12664: 12661, 12673: 12669, 12686: 12677, 12690: 12676, 12710: 12676}
 # Quests whose giver only players on the quest line see: {quest: giver}
 PHASED_GIVERS = {12137: 26924, 12896: 29804, 12897: 29804}
 # Vendors standing in an instance entrance or another place full of elites
@@ -787,7 +797,8 @@ class Builder:
             elite |= any(((self.npc.get(e) or {}).get("rank") or 0) in (1, 2, 3) for e in [o.get("mob")] +
                          (list(main) if kind in ("fight", "hunt", "kill") else []))
             if kind == "special":
-                self.step(ET.SubElement(loop, "If", Condition=goal), "SpecialQuest", QuestId=q)
+                self.step(ET.SubElement(loop, "If", Condition=goal), "SpecialQuest", QuestId=q,
+                          **({"MaxMinutes": o["minutes"]} if "minutes" in o else {}))
                 elite |= "elite" in o
                 seen.append(start)
             elif kind == "trade":
@@ -1130,7 +1141,7 @@ class Builder:
             nodes.append(have)
         over, steps, oregion, elite = giver and self.special_steps(q, start, faction) or self.objectives(q, start)
         nodes += steps
-        if q in GUNSHIP:
+        if q in GUNSHIP + VOLTARUS:
             aboard = ET.Element("If", Condition="HasQuest(%d) && IsQuestCompleted(%d)" % (q, q))
             self.step(aboard, "SpecialQuest", QuestId=q)
             nodes.append(aboard)
@@ -1330,6 +1341,8 @@ class Builder:
                     a["NoSource"] = self.items_without_source(q, start)
                 if scripted:
                     a["Scripted"] = 1
+                if q in WITHIN:
+                    a["Within"] = WITHIN[q]
                 if r["TimeAllowed"]:
                     a["Timed"] = 1
                 if dependents.get(q):
