@@ -258,6 +258,51 @@ class Builder:
         ranked = sorted(found, key=lambda k: min(dist(anchor, p) for p in self.spawn[k[0]][k[1]]))
         return ranked[:10]
 
+    def collect_things(self, condition, item, sources, anchor):
+        kind = sources[0][0]
+        entries = [e for k, e in sources if k == kind]
+        points = self.hotspots(kind, entries, anchor)
+        start = points[0]
+        attrs = {"File": "CollectThings", "CollectItemId": str(item), "CollectItemCount": "1",
+                 "HuntingGroundRadius": "120"}
+        for n, e in enumerate(entries[:8]):
+            attrs[("MobId" if kind == "n" else "ObjectId") + (str(n + 1) if n else "")] = str(e)
+        attrs.update(X=fmt(start[1]), Y=fmt(start[2]), Z=fmt(start[3]))
+        guard = ET.Element("If", Condition=condition)
+        collect = ET.SubElement(guard, "CustomBehavior", attrs)
+        for p in points:
+            ET.SubElement(collect, "Hotspot", X=fmt(p[1]), Y=fmt(p[2]), Z=fmt(p[3]))
+        return guard, start
+
+    def combined_parts(self, q, start):
+        """Parts that are used to make the one item the quest wants, with their sources, or None."""
+        r = self.quests[q]
+        wanted = [r["RequiredItemId%d" % i] for i in range(1, 7) if r["RequiredItemId%d" % i]]
+        parts = [r["ItemDrop%d" % i] for i in range(1, 5) if r["ItemDrop%d" % i]]
+        if len(wanted) != 1 or len(set(parts)) < 2 or r["StartItem"] or not self.items_without_source(q, start):
+            return None
+        spells = {(self.item.get(p) or {}).get("spellid_1") or 0 for p in parts}
+        if len(spells) != 1 or min(spells) <= 0:
+            return None
+        level = max(r["QuestLevel"], r["MinLevel"])
+        found = [(p, self.collect_sources(p, level, start)) for p in parts]
+        return (wanted[0], found) if all(s for _, s in found) else None
+
+    def combine_steps(self, q, start):
+        whole, parts = self.combined_parts(q, start)
+        need = "HasQuest(%d) && !HasItem(%d)" % (q, whole)
+        nodes, regions = [], set()
+        for part, sources in parts:
+            guard, point = self.collect_things("%s && !HasItem(%d)" % (need, part), part, sources, start)
+            nodes.append(guard)
+            regions.add(region(*point[:3]))
+        if len(regions) > 1:
+            raise Skip("objectives spread over several continents")
+        loop = ET.Element("While", Condition=" && ".join([need] + ["HasItem(%d)" % p for p, _ in parts]))
+        ET.SubElement(loop, "CustomBehavior", File="Misc\\RunLua", Lua="UseItemByName(%d)" % parts[0][0], WaitTime="4000")
+        nodes.append(loop)
+        return [], nodes, regions.pop(), False
+
     def unattackable(self, entry):
         r = self.npc[entry]
         return bool(r["npcflag"]) or bool((r["unit_flags"] or 0) & 0x2000102)
@@ -417,25 +462,14 @@ class Builder:
             sources = self.collect_sources(item, level, ender[2])
             if not sources:
                 raise Skip("starting item has no open-world source")
-            kind = sources[0][0]
-            entries = [e for k, e in sources if k == kind]
-            points = self.hotspots(kind, entries, ender[2])
-            start = points[0]
-            attrs = {"File": "CollectThings", "CollectItemId": str(item), "CollectItemCount": "1",
-                     "HuntingGroundRadius": "120"}
-            for n, e in enumerate(entries[:8]):
-                attrs[("MobId" if kind == "n" else "ObjectId") + (str(n + 1) if n else "")] = str(e)
-            attrs.update(X=fmt(start[1]), Y=fmt(start[2]), Z=fmt(start[3]))
-            guard = ET.Element("If", Condition="!HasQuest(%d) && !HasItem(%d)" % (q, item))
-            collect = ET.SubElement(guard, "CustomBehavior", attrs)
-            for p in points:
-                ET.SubElement(collect, "Hotspot", X=fmt(p[1]), Y=fmt(p[2]), Z=fmt(p[3]))
+            guard, start = self.collect_things("!HasQuest(%d) && !HasItem(%d)" % (q, item), item, sources, ender[2])
             nodes.append(guard)
             have = ET.Element("If", Condition="!HasQuest(%d) && HasItem(%d)" % (q, item))
             ET.SubElement(have, "PickUp", QuestName=name, QuestId=ident, GiverName=self.name("i", item),
                           GiverId=str(item), GiverType="Item")
             nodes.append(have)
-        over, steps, oregion, elite = self.objectives(q, start)
+        combined = giver and self.combined_parts(q, start)
+        over, steps, oregion, elite = self.combine_steps(q, start) if combined else self.objectives(q, start)
         nodes += steps
         k, i, end = ender
         attrs = {"QuestName": name, "QuestId": ident, "TurnInName": self.name(k, i), "TurnInId": str(i)}
@@ -520,6 +554,10 @@ class Builder:
                 known = q in pick and q in turn
                 if known and q not in steps and self.has_objectives(r):
                     known = False
+                if known and pick[q]:
+                    giver = self.map_of(self.starters[q], pick[q])
+                    if giver and self.combined_parts(q, giver):
+                        known = False
                 why = self.classify(q)
                 if why in KIND_BY_INFO.values() and known:
                     why = None
