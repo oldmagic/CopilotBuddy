@@ -10,6 +10,7 @@ import csv
 import math
 import os
 import re
+import sqlite3
 import sys
 import xml.etree.ElementTree as ET
 
@@ -27,7 +28,8 @@ TABLES = ("quest_template quest_template_addon creature_queststarter creature_qu
           "gameobject_questender creature gameobject game_event_creature_quest game_event_gameobject_quest "
           "game_event_creature game_event_gameobject areatrigger_involvedrelation disables gameobject_template "
           "creature_template item_template creature_loot_template gameobject_loot_template reference_loot_template "
-          "npc_vendor areatrigger").split()
+          "npc_vendor areatrigger quest_poi").split()
+DATADB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datadb")
 
 
 def number(v):
@@ -127,7 +129,12 @@ class Builder:
         for r in self.t["areatrigger_involvedrelation"]:
             if r["id"] in self.triggers:
                 self.quest_triggers[r["quest"]].append(self.triggers[r["id"]])
+        self.markers = collections.defaultdict(set)
+        for r in self.t["quest_poi"]:
+            if r["MapID"] in WORLD:
+                self.markers[r["QuestID"]].add(r["ObjectiveIndex"])
         self.load_loot()
+        self.load_bot_loot()
         self.npc_side()
 
     def spawns(self, table):
@@ -165,6 +172,28 @@ class Builder:
         for r in self.t["npc_vendor"]:
             if not r["ExtendedCost"]:
                 self.vendors[r["item"]].append(r["entry"])
+
+    def load_bot_loot(self):
+        def rows(name, sql):
+            db = sqlite3.connect("file:%s?mode=ro" % os.path.join(DATADB, name), uri=True)
+            try:
+                return db.execute(sql).fetchall()
+            finally:
+                db.close()
+        self.bot_spawns = set(rows("CreatureSpawns.db", "SELECT DISTINCT entry, map_id FROM spawns"))
+        self.bot_loot = set(rows("item_loot.db", "SELECT item_id, creature_entry FROM creature_loot"))
+
+    def items_without_source(self, q, start):
+        r, out = self.quests[q], []
+        for i in range(1, 7):
+            item, count = r["RequiredItemId%d" % i], r["RequiredItemCount%d" % i]
+            if not item or not count or item == r["StartItem"] or 3 + i in self.markers[q]:
+                continue
+            sources = self.collect_sources(item, max(r["QuestLevel"], r["MinLevel"]), start)
+            if any(k == "n" and (item, e) in self.bot_loot and (e, start[0]) in self.bot_spawns for k, e in sources):
+                continue
+            out.append("%d:%d:%s" % (item, count, self.name("i", item)))
+        return ";".join(out)
 
     def npc_side(self):
         votes = collections.defaultdict(lambda: [0, 0])
@@ -554,6 +583,8 @@ class Builder:
                 a.update({k: v for k, v in optional.items() if v})
                 if source == "generated":
                     a["Generated"] = 1
+                elif self.items_without_source(q, start):
+                    a["NoSource"] = self.items_without_source(q, start)
                 if r["TimeAllowed"]:
                     a["Timed"] = 1
                 if dependents.get(q):
