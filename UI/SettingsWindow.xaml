@@ -192,7 +192,7 @@
 
         <!-- General GroupBox -->
         <GroupBox x:Name="gbGeneral" Header="{loc:Resx GroupGeneral}"
-                  Foreground="White" Height="199" Width="224" Margin="4">
+                  Foreground="White" Height="219" Width="224" Margin="4">
           <StackPanel Margin="8,6,8,0">
             <CheckBox x:Name="chkKillBetweenHotspots" Content="{loc:Resx ChkKillBetweenHotspots}" Foreground="White"
                       Margin="0,0,0,4"
@@ -200,6 +200,9 @@
             <CheckBox x:Name="chkUseFrameLock" Content="{loc:Resx ChkUseFrameLock}" Foreground="White"
                       Margin="0,0,0,4"
                       IsChecked="{Binding Path=StyxSettings.UseFrameLock, Mode=TwoWay}"/>
+            <CheckBox x:Name="chkSmoothMovement" Content="{loc:Resx ChkSmoothMovement}" Foreground="White"
+                      Margin="0,0,0,4"
+                      IsChecked="{Binding Path=StyxSettings.SmoothMovement, Mode=TwoWay}"/>
             <CheckBox x:Name="chkLogoutForInactivity" Content="{loc:Resx ChkLogoutForInactivity}" Foreground="White"
                       Margin="0,0,0,6"
                       IsChecked="{Binding Path=StyxSettings.LogoutForInactivity, Mode=TwoWay}"/>

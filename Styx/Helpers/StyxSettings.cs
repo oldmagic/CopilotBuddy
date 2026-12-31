@@ -35,6 +35,7 @@ namespace Styx.Helpers
         private bool _logoutInactivityUseForceQuit = false;
         private bool _profileDebuggingMode = false;
         private bool _useFrameLock = false;
+        private bool _smoothMovement = false;
 
         /// <summary>
         /// <summary>
@@ -157,6 +158,14 @@ namespace Styx.Helpers
         {
             get { return _useFrameLock; }
             set { _useFrameLock = value; }
+        }
+
+        [Setting(Explanation = "Steer with the movement keys instead of click to move when running on the ground.")]
+        [DefaultValue(false)]
+        public bool SmoothMovement
+        {
+            get { return _smoothMovement; }
+            set { _smoothMovement = value; }
         }
 
         private LogLevel _loggingLevel = LogLevel.Normal;

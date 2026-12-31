@@ -75,7 +75,7 @@ namespace Styx.Logic.Pathing
             // HB 6.2.3 Class469.method_1: restart the stopwatch and clear the reference
             // location whenever the player stops moving. This prevents false stuck detections
             // between waypoints when the bot intentionally stops (e.g. targeting, looting).
-            if (e.Stop)
+            if (e.Stop && (e.Direction & ~WoWMovement.MovementDirection.TurnMask) != 0)
             {
                 _stopwatch.Restart();
                 _lastCheckLocation = WoWPoint.Empty;

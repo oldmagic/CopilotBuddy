@@ -386,6 +386,10 @@ namespace Styx.Logic.Pathing
 		private static void OnBotStart(EventArgs args)
 		{
 			Clear();
+			if (StyxSettings.Instance.SmoothMovement)
+				PlayerMover = SmoothMover.Instance;
+			else if (PlayerMover is SmoothMover)
+				PlayerMover = new ClickToMoveMover();
 			// Load navigation meshes on bot start
 			if (_navigator == null)
 			{
@@ -435,6 +439,7 @@ namespace Styx.Logic.Pathing
 		{
 			if (_navigator != null)
 				_navigator.TileLoaded -= OnTileLoaded;
+			SmoothMover.Instance.Release();
 			Clear();
 		}
 
