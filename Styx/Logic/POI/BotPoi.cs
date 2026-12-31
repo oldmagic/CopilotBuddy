@@ -110,6 +110,7 @@ namespace Styx.Logic.POI
 			Entry = pickUp.GiverId;
 			Location = pickUp.GiverLocation;
 			Name = pickUp.GiverName;
+			QuestGiverType = pickUp.GiverType;
 		}
 
 		public BotPoi(TurnInNode turnIn)
@@ -118,6 +119,7 @@ namespace Styx.Logic.POI
 			_object0 = turnIn;
 			Entry = turnIn.TurnInId;
 			Name = turnIn.TurnInName;
+			QuestGiverType = turnIn.TurnInType;
 		}
 
 		public static BotPoi Current
@@ -147,6 +149,8 @@ namespace Styx.Logic.POI
 		public ulong Guid { get; set; }
 
 		public uint Entry { get; set; }
+
+		public QuestObjectType? QuestGiverType { get; set; }
 
 		public WoWPoint Location
 		{
@@ -227,10 +231,10 @@ namespace Styx.Logic.POI
 							
 						case PoiType.QuestPickUp:
 						case PoiType.QuestTurnIn:
-							// Search for unit or gameobject by entry
-							_asObject = ObjectManager.ObjectList
-								.Where(o => (o is WoWUnit || o is WoWGameObject) && o.IsValid)
-								.FirstOrDefault(o => o.Entry == Entry);
+							if (QuestGiverType != QuestObjectType.GameObject)
+								_asObject = ObjectManager.ObjectList.FirstOrDefault(o => o is WoWUnit && o.IsValid && o.Entry == Entry);
+							if (_asObject == null && QuestGiverType != QuestObjectType.Npc)
+								_asObject = ObjectManager.ObjectList.FirstOrDefault(o => o is WoWGameObject && o.IsValid && o.Entry == Entry);
 							break;
 						
 						case PoiType.Kill:
