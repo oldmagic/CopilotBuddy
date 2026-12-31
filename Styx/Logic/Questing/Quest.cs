@@ -242,6 +242,26 @@ namespace Styx.Logic.Questing
 			return _objectives_list;
 		}
 
+		public int GetPoiIndex(QuestObjective objective)
+		{
+			int slot;
+			switch (objective.Type)
+			{
+				case QuestObjectiveType.KillMob:
+					return System.Array.IndexOf(NormalObjectiveIDs, objective.ID);
+				case QuestObjectiveType.UseGameObject:
+					return System.Array.IndexOf(NormalObjectiveIDs, objective.ID | int.MinValue);
+				case QuestObjectiveType.CollectItem:
+					slot = System.Array.IndexOf(CollectItemIds, objective.ID);
+					return slot < 0 ? slot : 4 + slot;
+				case QuestObjectiveType.CollectIntermediateItem:
+					slot = System.Array.IndexOf(CollectIntermediateItemIds, objective.ID);
+					return slot < 0 ? slot : 10 + slot;
+				default:
+					return -1;
+			}
+		}
+
 		/// <summary>
 		/// Gets descriptor data for this quest from the player's quest log.
 		/// Reads the 25 quest log slots in the player descriptor table.
