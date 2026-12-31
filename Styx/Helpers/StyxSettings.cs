@@ -36,6 +36,7 @@ namespace Styx.Helpers
         private bool _profileDebuggingMode = false;
         private bool _useFrameLock = false;
         private bool _smoothMovement = false;
+        private bool _randomJumps = false;
 
         /// <summary>
         /// <summary>
@@ -166,6 +167,14 @@ namespace Styx.Helpers
         {
             get { return _smoothMovement; }
             set { _smoothMovement = value; }
+        }
+
+        [Setting(Explanation = "Jump now and then while running and in melee fights.")]
+        [DefaultValue(false)]
+        public bool RandomJumps
+        {
+            get { return _randomJumps; }
+            set { _randomJumps = value; }
         }
 
         private LogLevel _loggingLevel = LogLevel.Normal;

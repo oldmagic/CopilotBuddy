@@ -94,6 +94,11 @@ namespace Styx.Logic.Pathing
             WoWMovement.MoveStop();
         }
 
+        internal bool IsRunningStraight(int milliseconds)
+        {
+            return _held == WoWMovement.MovementDirection.Forward && _arrival - Environment.TickCount64 > milliseconds;
+        }
+
         internal void Release()
         {
             ExecutorRand executor = ObjectManager.Executor;

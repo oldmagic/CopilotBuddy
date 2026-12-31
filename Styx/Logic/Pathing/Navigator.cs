@@ -440,6 +440,7 @@ namespace Styx.Logic.Pathing
 			if (_navigator != null)
 				_navigator.TileLoaded -= OnTileLoaded;
 			SmoothMover.Instance.Release();
+			RandomJumper.ReleaseKey();
 			Clear();
 		}
 
