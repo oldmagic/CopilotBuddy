@@ -101,11 +101,8 @@ public class QuestArea : GrindArea
                     var v3 = poly[triangle.P3];
                     var centroid = (v1 + v2 + v3) / 3f;
 
-                    var xnaPos = new Tripper.XNAMath.Vector3(centroid.X, centroid.Y, 0f);
-                    if (Navigator.FindHeight(ref xnaPos))
-                    {
-                        result.Add(new Vector3(xnaPos.X, xnaPos.Y, xnaPos.Z));
-                    }
+                    if (TryFindHotspot(centroid, out Vector3 hotspot))
+                        result.Add(hotspot);
                 }
             }
             else
@@ -113,16 +110,22 @@ public class QuestArea : GrindArea
                 // For 1-2 points, just use them directly
                 foreach (var point in poly)
                 {
-                    var xnaPos = new Tripper.XNAMath.Vector3(point.X, point.Y, 0f);
-                    if (Navigator.FindHeight(ref xnaPos))
-                    {
-                        result.Add(new Vector3(xnaPos.X, xnaPos.Y, xnaPos.Z));
-                    }
+                    if (TryFindHotspot(point, out Vector3 hotspot))
+                        result.Add(hotspot);
                 }
             }
         }
 
         return result;
+    }
+
+    private static bool TryFindHotspot(Vector2 point, out Vector3 hotspot)
+    {
+        hotspot = new Vector3(point.X, point.Y, 0f);
+        if (Navigator.IsNavigatorLoaded && StyxWoW.Me != null)
+            Navigator.TripperNavigator.EnsureTilesAroundPosition((uint)StyxWoW.Me.MapId, hotspot, 0);
+
+        return MeshHeightHelper.FindMeshHeight(ref hotspot);
     }
 
     /// <summary>

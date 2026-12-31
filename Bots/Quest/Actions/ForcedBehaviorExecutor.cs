@@ -350,14 +350,12 @@ public class ForcedBehaviorExecutor : Composite
         // Get objectives from cache
         List<Styx.Logic.Questing.Quest.QuestObjective> objectives = questById.GetObjectives();
         Styx.Logic.Questing.Quest.QuestObjective? nullable = new Styx.Logic.Questing.Quest.QuestObjective?();
-        int objectiveIndex = 0;
         
         // Try to find objective by Index first (if specified in XML), then by ID
         if (objectiveNode.ObjectiveIndex >= 0 && objectiveNode.ObjectiveIndex < objectives.Count)
         {
             // Direct index lookup (fastest and most reliable in WotLK)
             nullable = new Styx.Logic.Questing.Quest.QuestObjective?(objectives[objectiveNode.ObjectiveIndex]);
-            objectiveIndex = objectiveNode.ObjectiveIndex;
         }
         else
         {
@@ -367,7 +365,6 @@ public class ForcedBehaviorExecutor : Composite
                 if ((long)objectives[index].ID == (long)objectiveNode.ObjectiveId)
                 {
                     nullable = new Styx.Logic.Questing.Quest.QuestObjective?(objectives[index]);
-                    objectiveIndex = index;
                     break;
                 }
             }
@@ -381,7 +378,8 @@ public class ForcedBehaviorExecutor : Composite
         }
         
         WoWQuestCompletionInfo completionInfo = questById.GetCompletionInfo();
-        List<WoWQuestStep> list = ((IEnumerable<WoWQuestStep>)completionInfo.Steps.Steps).Where<WoWQuestStep>((Func<WoWQuestStep, bool>)(s => s.PoiObjectiveIndex == objectiveIndex)).ToList<WoWQuestStep>();
+        int poiIndex = questById.GetPoiIndex(nullable.Value);
+        List<WoWQuestStep> list = ((IEnumerable<WoWQuestStep>)completionInfo.Steps.Steps).Where<WoWQuestStep>((Func<WoWQuestStep, bool>)(s => poiIndex >= 0 && s.PoiObjectiveIndex == poiIndex)).ToList<WoWQuestStep>();
         return QuestManager.CreateQuestObjective(nullable.Value, questById, list, (List<Bots.Quest.Objectives.QuestObjective>)null);
     }
 }
