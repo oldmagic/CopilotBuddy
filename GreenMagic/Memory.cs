@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using Fasm;
@@ -129,6 +130,9 @@ namespace GreenMagic
             if (type == typeof(string))
                 return (T)(object)ReadString(Encoding.UTF8, address);
 
+            if (DirectRead<T>.IsSupported)
+                return ReadDirect<T>(address);
+
             int size = FastSize<T>.Size;
             byte[] buffer = ReadBytes(address, size);
 
@@ -139,6 +143,30 @@ namespace GreenMagic
             {
                 return (T)Marshal.PtrToStructure(new IntPtr(ptr), type);
             }
+        }
+
+        private unsafe T ReadDirect<T>(uint address)
+        {
+            int size = Unsafe.SizeOf<T>();
+            if (_cacheEnabled.Value)
+            {
+                byte[] cached = ReadBytes(address, size);
+                return cached == null ? default : Unsafe.ReadUnaligned<T>(ref cached[0]);
+            }
+
+            if (ProcessHandle == IntPtr.Zero)
+                throw new InvalidOperationException("Process handle is not open");
+
+            T value = default;
+            int bytesRead;
+            if (!Imports.ReadProcessMemory(ProcessHandle, address, new IntPtr(Unsafe.AsPointer(ref value)), size, out bytesRead) || bytesRead != size)
+                return default;
+            return value;
+        }
+
+        public T Read<T>(uint address)
+        {
+            return ReadInternal<T>(address);
         }
 
         public T Read<T>(params uint[] addresses)
