@@ -709,7 +709,7 @@ namespace Styx.Logic.Pathing
 		/// </summary>
 		private WoWPoint ComputeClickPoint(LocalPlayer me, WoWPoint waypoint)
 		{
-			if (Navigator.PlayerMover is not ClickToMoveMover)
+			if (Navigator.PlayerMover is not ClickToMoveMover && !(Navigator.PlayerMover is SmoothMover smooth && smooth.IsClicking))
 				return waypoint;
 
 			// HB 6.2.3 method_25: Index > 0 && Index < Path.Points.Length - 1

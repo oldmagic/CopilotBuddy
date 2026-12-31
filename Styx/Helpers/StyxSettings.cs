@@ -161,7 +161,7 @@ namespace Styx.Helpers
             set { _useFrameLock = value; }
         }
 
-        [Setting(Explanation = "Steer with the movement keys instead of click to move when running on the ground.")]
+        [Setting(Explanation = "Mix running with the movement keys and click to move about 50/50 when moving on the ground.")]
         [DefaultValue(false)]
         public bool SmoothMovement
         {

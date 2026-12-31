@@ -403,7 +403,7 @@
     <value>Logout For Inactivity</value>
   </data>
   <data name="ChkSmoothMovement" xml:space="preserve">
-    <value>Smooth Movement (keys)</value>
+    <value>Smooth Movement (keys + clicks)</value>
   </data>
   <data name="ChkRandomJumps" xml:space="preserve">
     <value>Random Jumps</value>

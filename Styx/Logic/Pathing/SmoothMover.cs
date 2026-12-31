@@ -20,6 +20,8 @@ namespace Styx.Logic.Pathing
         private const int TimerInterval = 15;
         private const int CallGrace = 150;
         private const int MaxCallGap = 1000;
+        private const int MinModeLead = 2000;
+        private const int MaxModeLead = 8000;
 
         private readonly Timer _timer;
         private WoWMovement.MovementDirection _held;
@@ -27,6 +29,9 @@ namespace Styx.Logic.Pathing
         private long _lastCall;
         private long _turnEnd;
         private long _arrival;
+        private long _clickLead;
+        private long _maxLead;
+        private bool _clicking;
 
         private SmoothMover()
         {
@@ -61,6 +66,7 @@ namespace Styx.Logic.Pathing
                 }
 
                 long now = Environment.TickCount64;
+                long sinceLast = now - _lastCall;
                 _lastCall = now;
                 if (info.IsFalling)
                     return;
@@ -71,6 +77,13 @@ namespace Styx.Logic.Pathing
                 float turnSpeed = info.TurnSpeed > 0.5f && info.TurnSpeed < 20f ? info.TurnSpeed : (float)Math.PI;
                 float angle = AngleTo(position, me.Rotation, location);
                 float size = Math.Abs(angle);
+                if (UseClicks(sinceLast, size < StartForwardAngle))
+                {
+                    Release();
+                    WoWMovement.ClickToMove(location);
+                    return;
+                }
+
                 _arrival = now + (long)(distance / speed * 1000f);
 
                 bool forwardHeld = (_held & WoWMovement.MovementDirection.Forward) != 0;
@@ -99,6 +112,11 @@ namespace Styx.Logic.Pathing
             return _held == WoWMovement.MovementDirection.Forward && _arrival - Environment.TickCount64 > milliseconds;
         }
 
+        internal bool IsClicking
+        {
+            get { return _clicking; }
+        }
+
         internal void Release()
         {
             ExecutorRand executor = ObjectManager.Executor;
@@ -107,6 +125,27 @@ namespace Styx.Logic.Pathing
 
             lock (executor.AssemblyLock)
                 Hold(WoWMovement.MovementDirection.None);
+        }
+
+        private bool UseClicks(long sinceLast, bool facing)
+        {
+            bool wasClicking = _clicking;
+            if (sinceLast > MaxCallGap)
+            {
+                _clicking = _clickLead == 0 ? Random.Shared.Next(2) == 0 : _clickLead < 0;
+            }
+            else
+            {
+                _clickLead += _clicking ? sinceLast : -sinceLast;
+                if (!facing || (_clicking ? _clickLead : -_clickLead) < _maxLead)
+                    return _clicking;
+                _clicking = !_clicking;
+            }
+
+            _maxLead = Random.Shared.Next(MinModeLead, MaxModeLead);
+            if (wasClicking && !_clicking && WoWMovement.ClickToMoveInfo.IsClickMoving)
+                WoWMovement.ClickToMoveStop();
+            return _clicking;
         }
 
         private static float AngleTo(WoWPoint from, float rotation, WoWPoint to)
