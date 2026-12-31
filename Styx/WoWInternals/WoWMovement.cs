@@ -371,6 +371,9 @@ namespace Styx.WoWInternals
 			if (executor == null)
 				throw new Exception("Invalid executor used in CGPlayer_C__ClickToMove");
 
+			if (clickToMoveType != ClickToMoveType.Face)
+				SmoothMover.Instance.Release();
+
 			// HB 4.3.4: Transform world coordinates to transport-local
 			// when the player is on a transport (boat, zeppelin, elevator).
 			WoWGameObject? transport = ObjectManager.Me?.Transport;

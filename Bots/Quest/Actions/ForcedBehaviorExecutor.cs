@@ -296,7 +296,7 @@ public class ForcedBehaviorExecutor : Composite
             {
                 TurnInObjectiveInfo turnIn = quest.FindTurnIn();
                 if (turnIn != null)
-                    return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, turnIn.Location);
+                    return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, turnIn.Location, turnInNode.TurnInType);
             }
         }
         
@@ -314,10 +314,10 @@ public class ForcedBehaviorExecutor : Composite
             }
         }
         if (turnInNode.TurnInLocation != WoWPoint.Zero)
-            return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, turnInNode.TurnInLocation);
+            return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, turnInNode.TurnInLocation, turnInNode.TurnInType);
         NpcResult npcById = NpcQueries.GetNpcById(turnInNode.TurnInId);
         if (npcById != (NpcResult)null && (!nullable.HasValue || (double)npcById.Location.Distance2DSqr(new WoWPoint(nullable.Value.StepPosition.X, nullable.Value.StepPosition.Y, 0.0f)) <= 400.0))
-            return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, npcById.Location);
+            return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, npcById.Location, turnInNode.TurnInType);
         if (!nullable.HasValue)
         {
             Logging.Write("Could not find turn in step. Please specify a turn in override.");
@@ -325,7 +325,7 @@ public class ForcedBehaviorExecutor : Composite
         }
         var xnaVec = new Tripper.XNAMath.Vector3(nullable.Value.StepPosition.X, nullable.Value.StepPosition.Y, 0.0f);
         if (Navigator.FindHeight(ref xnaVec))
-            return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, new WoWPoint(xnaVec.X, xnaVec.Y, xnaVec.Z));
+            return new ForcedQuestTurnIn(turnInNode.QuestId, turnInNode.QuestName, turnInNode.TurnInId, turnInNode.TurnInName, new WoWPoint(xnaVec.X, xnaVec.Y, xnaVec.Z), turnInNode.TurnInType);
         Logging.Write("Could not find a height to turn in quest {0}. Consider overriding this quest in your profile.", (object)questById.Name);
         return (ForcedQuestTurnIn)null;
     }
@@ -350,14 +350,12 @@ public class ForcedBehaviorExecutor : Composite
         // Get objectives from cache
         List<Styx.Logic.Questing.Quest.QuestObjective> objectives = questById.GetObjectives();
         Styx.Logic.Questing.Quest.QuestObjective? nullable = new Styx.Logic.Questing.Quest.QuestObjective?();
-        int objectiveIndex = 0;
         
         // Try to find objective by Index first (if specified in XML), then by ID
         if (objectiveNode.ObjectiveIndex >= 0 && objectiveNode.ObjectiveIndex < objectives.Count)
         {
             // Direct index lookup (fastest and most reliable in WotLK)
             nullable = new Styx.Logic.Questing.Quest.QuestObjective?(objectives[objectiveNode.ObjectiveIndex]);
-            objectiveIndex = objectiveNode.ObjectiveIndex;
         }
         else
         {
@@ -367,7 +365,6 @@ public class ForcedBehaviorExecutor : Composite
                 if ((long)objectives[index].ID == (long)objectiveNode.ObjectiveId)
                 {
                     nullable = new Styx.Logic.Questing.Quest.QuestObjective?(objectives[index]);
-                    objectiveIndex = index;
                     break;
                 }
             }
@@ -381,7 +378,8 @@ public class ForcedBehaviorExecutor : Composite
         }
         
         WoWQuestCompletionInfo completionInfo = questById.GetCompletionInfo();
-        List<WoWQuestStep> list = ((IEnumerable<WoWQuestStep>)completionInfo.Steps.Steps).Where<WoWQuestStep>((Func<WoWQuestStep, bool>)(s => s.PoiObjectiveIndex == objectiveIndex)).ToList<WoWQuestStep>();
+        int poiIndex = questById.GetPoiIndex(nullable.Value);
+        List<WoWQuestStep> list = ((IEnumerable<WoWQuestStep>)completionInfo.Steps.Steps).Where<WoWQuestStep>((Func<WoWQuestStep, bool>)(s => poiIndex >= 0 && s.PoiObjectiveIndex == poiIndex)).ToList<WoWQuestStep>();
         return QuestManager.CreateQuestObjective(nullable.Value, questById, list, (List<Bots.Quest.Objectives.QuestObjective>)null);
     }
 }

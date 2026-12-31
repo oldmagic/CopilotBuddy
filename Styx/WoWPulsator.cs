@@ -4,6 +4,7 @@ using Styx.CommonBot.Routines;
 using Styx.Helpers;
 using Styx.Logic;
 using Styx.Logic.Combat;
+using Styx.Logic.Pathing;
 using Styx.Plugins;
 using Styx.WoWInternals;
 
@@ -75,6 +76,8 @@ namespace Styx
 					CapabilityManager.Instance.Pulse();
 					RoutineManager.Current.Pulse();
 				}
+
+				RandomJumper.Pulse();
 			}
 			catch (Exception ex)
 			{

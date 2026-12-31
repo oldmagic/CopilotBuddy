@@ -402,6 +402,12 @@
   <data name="ChkLogoutForInactivity" xml:space="preserve">
     <value>Logout For Inactivity</value>
   </data>
+  <data name="ChkSmoothMovement" xml:space="preserve">
+    <value>Smooth Movement (keys + clicks)</value>
+  </data>
+  <data name="ChkRandomJumps" xml:space="preserve">
+    <value>Random Jumps</value>
+  </data>
   <data name="ChkUseFrameLock" xml:space="preserve">
     <value>Use Frame Lock</value>
   </data>

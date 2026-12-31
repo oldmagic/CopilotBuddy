@@ -34,6 +34,7 @@ public class ForcedQuestPickUp : ForcedBehavior
     private static readonly Frame QuestFrameCompleteQuestButton = new Frame("QuestFrameCompleteQuestButton");
     private int lastShownQuestId = -1;
     private WaitTimer _pickupTimer;
+    private bool _gaveUp;
 
     public ForcedQuestPickUp(
         uint questId,
@@ -55,6 +56,8 @@ public class ForcedQuestPickUp : ForcedBehavior
     {
         get
         {
+            if (this._gaveUp)
+                return true;
             // PickUp is done when:
             // 1) Quest is in completed quests cache (already turned in)
             // 2) Quest is in the quest log (just accepted, ready for objectives)
@@ -205,7 +208,9 @@ public class ForcedQuestPickUp : ForcedBehavior
         }
         if (this._pickupTimer.IsFinished)
         {
-            TreeRoot.Stop(string.Format("Failed to pickup quest at {0} after 20 seconds", ((WoWObject)context).Name));
+            Logging.Write(Color.Red, "Failed to pickup quest {0} (ID: {1}) at {2}, skipping it.", (object)this.QuestName, (object)this.QuestId, (object)((WoWObject)context).Name);
+            this._gaveUp = true;
+            BotPoi.Clear("Quest not available");
             return RunStatus.Failure;
         }
         return RunStatus.Success;
@@ -237,32 +242,9 @@ public class ForcedQuestPickUp : ForcedBehavior
                 }
             }
 
-            // HB1 (WotLK source) used Lua-only quest matching — no memory IDs.
-            // GetGossipAvailableQuests() returns 3 values per quest in 3.3.5a: title, level, isTrivial.
             if (questIndex == -1)
             {
-                List<string> luaDump = Lua.GetReturnValues("return GetGossipAvailableQuests()");
-                string matchName = this.QuestName;
-                if (string.IsNullOrEmpty(matchName))
-                {
-                    var quest = Styx.Logic.Questing.Quest.FromId(this.QuestId);
-                    if (quest != null)
-                        matchName = quest.Name;
-                }
-
-                if (luaDump != null && luaDump.Count >= 3 && !string.IsNullOrEmpty(matchName))
-                {
-                    const int valuesPerQuest = 3;
-                    for (int k = 0; k < luaDump.Count / valuesPerQuest; k++)
-                    {
-                        if (string.Equals(luaDump[k * valuesPerQuest], matchName, StringComparison.OrdinalIgnoreCase))
-                        {
-                            questIndex = k;
-                            Logging.WriteDebug("[QuestPickUp] Matched quest \"{0}\" by Lua name at gossip index {1}.", matchName, k);
-                            break;
-                        }
-                    }
-                }
+                questIndex = this.FindQuestByTitle(GossipTitles);
 
                 if (questIndex == -1 && gossipQuests.Count == 1)
                 {
@@ -284,6 +266,8 @@ public class ForcedQuestPickUp : ForcedBehavior
                     break;
                 }
             }
+            if (questIndex == -1)
+                questIndex = this.FindQuestByTitle(GreetingTitles);
         }
 
         if (questIndex == -1)
@@ -296,6 +280,31 @@ public class ForcedQuestPickUp : ForcedBehavior
         GossipFrame.Instance.SelectAvailableQuest(questIndex);
         StyxWoW.Sleep(500);
         return RunStatus.Running;
+    }
+
+    private const string GossipTitles =
+        "local count = GetNumGossipAvailableQuests() " +
+        "local size = count > 0 and select('#', GetGossipAvailableQuests()) / count or 0 " +
+        "local function title(i) return (select((i - 1) * size + 1, GetGossipAvailableQuests())) end ";
+
+    private const string GreetingTitles =
+        "local count = GetNumAvailableQuests() " +
+        "local function title(i) return (GetAvailableTitle(i)) end ";
+
+    private int FindQuestByTitle(string titles)
+    {
+        string name = this.QuestName;
+        if (string.IsNullOrEmpty(name))
+            name = Styx.Logic.Questing.Quest.FromId(this.QuestId)?.Name;
+        if (string.IsNullOrEmpty(name))
+            return -1;
+
+        string escaped = name.Replace("\\", "\\\\").Replace("\"", "\\\"");
+        int index = Lua.GetReturnVal<int>(titles + "for i = 1, count do if strlower(title(i) or '') == strlower(\"" + escaped +
+            "\") then return i end end return 0", 0U) - 1;
+        if (index >= 0)
+            Logging.WriteDebug("[QuestPickUp] Matched quest \"{0}\" by title at index {1}.", name, index);
+        return index;
     }
 
     private bool IsQuestFrameVisible(object context)

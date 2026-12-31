@@ -29,6 +29,7 @@ namespace Styx.WoWInternals.WoWObjects
         private ObjectInvalidateDelegate? _onInvalidate;
         private ulong _cachedGuid;
         private uint _cachedEntry;
+        private uint _descriptorPtr;
         private string? _cachedName;
         
         #endregion
@@ -548,6 +549,7 @@ namespace Styx.WoWInternals.WoWObjects
         internal void UpdateBaseAddress(uint ptr)
         {
             BaseAddress = ptr;
+            _descriptorPtr = 0U;
             // Reset caches if the address changes
             if (ptr == 0U)
             {
@@ -560,13 +562,21 @@ namespace Styx.WoWInternals.WoWObjects
             _onInvalidate?.Invoke();
         }
 
+        private uint GetDescriptorPointer(Memory memory)
+        {
+            uint pointer = _descriptorPtr;
+            if (pointer == 0U)
+                _descriptorPtr = pointer = memory.Read<uint>(BaseAddress + DescriptorOffset);
+            return pointer;
+        }
+
         internal T ReadDescriptor<T>(uint field) where T : struct
         {
             if (BaseAddress == 0U)
                 throw new InvalidOperationException("Cannot read descriptor on invalid object");
 
             field *= 4U;
-            uint descriptorPtr = ObjectManager.Wow.Read<uint>(BaseAddress + DescriptorOffset);
+            uint descriptorPtr = GetDescriptorPointer(ObjectManager.Wow);
             return ObjectManager.Wow.Read<T>(descriptorPtr + field);
         }
 
@@ -576,7 +586,7 @@ namespace Styx.WoWInternals.WoWObjects
             
             try
             {
-                uint descriptorPtr = Memory.Read<uint>(BaseAddress + DescriptorOffset);
+                uint descriptorPtr = GetDescriptorPointer(Memory);
                 if (descriptorPtr == 0U) return default;
 
                 return Memory.Read<T>(descriptorPtr + (uint)offset);

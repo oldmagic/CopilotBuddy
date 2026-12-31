@@ -125,6 +125,8 @@ namespace Styx.Localization
         public static string ChkFindVendorsAuto => ResourceManager.GetString("ChkFindVendorsAuto", Culture);
         public static string ChkTrainNewSkills => ResourceManager.GetString("ChkTrainNewSkills", Culture);
         public static string ChkLogoutForInactivity => ResourceManager.GetString("ChkLogoutForInactivity", Culture);
+        public static string ChkSmoothMovement => ResourceManager.GetString("ChkSmoothMovement", Culture);
+        public static string ChkRandomJumps => ResourceManager.GetString("ChkRandomJumps", Culture);
         public static string ChkUseFrameLock => ResourceManager.GetString("ChkUseFrameLock", Culture);
         public static string ChkKillBetweenHotspots => ResourceManager.GetString("ChkKillBetweenHotspots", Culture);
         public static string ChkHearthExitTimer => ResourceManager.GetString("ChkHearthExitTimer", Culture);
