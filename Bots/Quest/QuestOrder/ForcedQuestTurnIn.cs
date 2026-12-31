@@ -15,6 +15,7 @@ using Styx.Logic.Inventory.Frames.Gossip;
 using Styx.Logic.Inventory.Frames.Quest;
 using Styx.Logic.Pathing;
 using Styx.Logic.POI;
+using Styx.Logic.Profiles.Quest;
 using Styx.WoWInternals;
 using Styx.WoWInternals.WoWObjects;
 using System;
