@@ -36,6 +36,18 @@ RECIPES = {5051: ({12722: 1}, 12722), 6022: ({15447: 7}, 15454), 11144: ({33050:
 CONTAINERS = {3845: (11107, (11104, 11105, 11106)), 9467: (24336, (23682,))}
 # Quests whose enemy appears when an object is used: {quest: (object, item the enemy drops)}
 SUMMONS = {9467: (181672, 23688)}
+# Quests that only need an item used on something: {quest: (kind, target, item to get, count, distance)}
+ITEM_ON = {2944: ("n", 7977, 9330, 1, 15), 11465: ("n", 24746, 34112, 5, 20), 11468: ("n", 24747, 34120, 10, 20),
+           12279: ("o", 189290, 37501, 6, 4), 12532: ("n", 28161, 38483, 12, 8)}
+# Invisible Rift Spawns: {quest: (point next to them, chest of coffers, cantation)}
+RIFT_SPAWNS = {1920: (0, -9098.44, 832.942, 97.73), 1960: (0, 1406.46, 355.153, -65.926)}
+# Trial of the Sea Lion: {quest: ((object, shore, pendant half), (object, shore, pendant half))}
+SEA_LION = {272: ((177792, (1, 7456.5, -261.5, -1.1), 15883), (177844, (0, -10185.8, 2046.6, 0.7), 15882)),
+            30: ((177794, (1, 1045.8, -3097.7, 83.3), 15883), (177790, (0, 907.1, 1840.7, 5.8), 15882))}
+DRUID_FLIGHT = {272: (11800, (7795.36, -2400.29, 489.52)), 30: (11798, (7785.46, -2403.46, 489.626))}
+SHIPWRECKS = ((-2563.15, -4305, -18.8), (-2503.76, -4335.51, -10.1), (-2597.8, -4356.95, -15.2), (-2705.81, -4468.4, -9.3),
+              (-2761.82, -4496.42, -21.1), (-2738.74, -4420.66, -11.2), (-2738.53, -4376.88, -20))
+LOOT_ALL = "for i = GetNumLootItems(), 1, -1 do LootSlot(i) end"
 # Vendors standing in an instance entrance or another place full of elites
 UNREACHABLE_VENDORS = {2682, 2683}
 DATADB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datadb")
@@ -427,8 +439,155 @@ class Builder:
                                     Type="CollectItem", ItemId=str(item), CollectCount=str(count)))
         return over, nodes, region(*p[:3])
 
+    @staticmethod
+    def step(parent, name, **attrs):
+        return ET.SubElement(parent, "CustomBehavior", {"File": name, **{k: str(v) for k, v in attrs.items()}})
+
+    def swim(self, parent, a, b, end=0):
+        """Swims in a straight line along the surface, in legs the client can click to."""
+        legs = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / 80))
+        for i in range(1, legs + 1):
+            self.step(parent, "MyCTM", X=fmt(a[0] + (b[0] - a[0]) * i / legs), Y=fmt(a[1] + (b[1] - a[1]) * i / legs),
+                      Z=fmt(end if i == legs else 0))
+
+    def item_on_steps(self, q, start):
+        kind, target, item, count, reach = ITEM_ON[q]
+        need = "HasQuest(%d) && GetItemCount(%d) < %d" % (q, item, count)
+        loop = ET.Element("While", Condition=need)
+        points = self.hotspots(kind, [target], start)
+        for p in points[:8]:
+            attrs = {"MobState": "Alive"} if kind == "n" else {}
+            self.step(ET.SubElement(loop, "If", Condition=need), "UseItemOn", QuestId=q, ItemId=self.quests[q]["StartItem"],
+                      MobId=target, ObjectType="Npc" if kind == "n" else "GameObject", NumOfTimes=2 if count > 1 else 1,
+                      Range=reach, CollectionDistance=60, WaitTime=5000, X=fmt(p[1]), Y=fmt(p[2]), Z=fmt(p[3]), **attrs)
+        return [loop], region(*points[0][:3])
+
+    def rift_steps(self, q, start):
+        p = RIFT_SPAWNS[q]
+        nodes = []
+        for item in (7308, 7247):
+            guard, _ = self.collect_things("HasQuest(%d) && !HasItem(%d)" % (q, item), item,
+                                           self.collect_sources(item, self.quests[q]["QuestLevel"], start), start)
+            nodes.append(guard)
+        need = "HasQuest(%d) && GetItemCount(7292) < 3" % q
+        loop = ET.Element("While", Condition=need + " && HasItem(7308) && HasItem(7247)")
+        where = {"X": fmt(p[1]), "Y": fmt(p[2]), "Z": fmt(p[3])}
+        ET.SubElement(loop, "RunTo", where)
+        self.lua(loop, "UseItemByName(7308)", 1000)
+        self.step(loop, "WaitTimer", WaitTime=20000)
+        self.lua(loop, "UseItemByName(7247)", 1000)
+        self.step(loop, "WaitTimer", WaitTime=5000)
+        self.step(loop, "InteractWith", MobId=103574, ObjectType="GameObject", Range=4, CollectionDistance=40, NumOfTimes=1,
+                  WaitForNpcs="False", Loot="True", WaitTime=2000, **where)
+        self.lua(loop, LOOT_ALL, 1000)
+        nodes.append(loop)
+        return nodes, region(*p[:3])
+
+    def snip(self, name, side):
+        root = ET.parse(os.path.join(self.pack, "GoTo", name)).getroot()
+        return [e for e in root.find("QuestOrder").findall("If") if "Me.MapId" in e.get("Condition")]
+
+    def sea_lion_steps(self, q, faction):
+        boxes, nodes = SEA_LION[q], []
+        base = "HasQuest(%d) && !HasItem(15885)" % q
+        (first, _, agility), (_, _, endurance) = boxes
+        flight = ET.Element("If", Condition=base + " && Me.ZoneId == 493 && (!HasItem(%d) || !HasItem(%d))" % (agility, endurance))
+        master, p = DRUID_FLIGHT[q]
+        self.step(flight, "InteractWith", MobId=master, GossipOptions=1, NumOfTimes=1, WaitTime=3000,
+                  X=fmt(p[0]), Y=fmt(p[1]), Z=fmt(p[2]))
+        self.step(flight, "WaitTimer", WaitTime=5000)
+        nodes.append(flight)
+        if faction == "A":
+            boat = ET.Element("If", Condition=base + " && Me.MapId == 1 && Me.Location.Y > 300 && Me.Location.X > 8300 "
+                                                     "&& Me.Location.X <= 9000")
+            travel = ET.parse(os.path.join(self.pack, "Quest Travel.xml")).getroot()
+            boat.extend(next(e for e in travel.findall("Route") if e.get("Name") == "RuttheranToKalimdor"))
+            nodes.append(boat)
+        for entry, shore, half in boxes:
+            box = min(self.spawn["o"][entry], key=lambda p: dist(shore, p))
+            block = ET.Element("If", Condition="%s && !HasItem(%d)" % (base, half))
+            if shore[0] == 0:
+                away = ET.SubElement(block, "If", Condition="Me.MapId != 0")
+                if faction == "A":
+                    ET.SubElement(away, "RunTo", X="6422.6", Y="826.2", Z="6.2")
+                    self.step(away, "UseTransport", TransportId=176310, DestName="The Bravery", WaitAtX=6422.6, WaitAtY=826.2,
+                              WaitAtZ=6.2, TransportStartX=6406, TransportStartY=822.9, TransportStartZ=0,
+                              TransportEndX=-8650.7, TransportEndY=1346.1, TransportEndZ=0,
+                              GetOffX=-8642.001, GetOffY=1330.353, GetOffZ=5.233)
+                    self.step(away, "WaitTimer", WaitTime=2000)
+                else:
+                    away.extend(self.snip("To Eastern Kingdoms.xml", faction))
+            else:
+                back = ET.SubElement(block, "If", Condition="Me.MapId != 1")
+                back.extend(self.snip("To Kalimdor.xml", faction))
+            ET.SubElement(block, "RunTo", X=fmt(shore[1]), Y=fmt(shore[2]), Z=fmt(shore[3]))
+            self.step(block, "ForcedDismount")
+            deep = box[3] < 0
+            if deep:
+                self.swim(block, shore[1:3], box[1:3])
+            loop = ET.SubElement(block, "While", Condition="%s && !HasItem(%d)" % (base, half))
+            if deep:
+                self.step(loop, "MyCTM", X=fmt(box[1]), Y=fmt(box[2]), Z=fmt(box[3] + 5))
+            self.step(loop, "InteractWith", MobId=entry, ObjectType="GameObject", Nav="CTM", Range=4, CollectionDistance=60,
+                      NumOfTimes=1, Loot="True", WaitTime=4000, X=fmt(box[1]), Y=fmt(box[2]), Z=fmt(box[3]))
+            self.lua(loop, LOOT_ALL, 1000)
+            if deep:
+                self.step(loop, "MyCTM", X=fmt(box[1]), Y=fmt(box[2]), Z=0)
+                self.swim(block, box[1:3], shore[1:3], shore[3])
+            else:
+                self.step(loop, "WaitTimer", WaitTime=1000)
+            nodes.append(block)
+        both = "%s && HasItem(%d) && HasItem(%d)" % (base, agility, endurance)
+        home = ET.Element("If", Condition=both + " && Me.ZoneId != 493")
+        for _ in range(2):
+            cast = ET.SubElement(home, "If", Condition="Me.ZoneId != 493")
+            self.step(cast, "ForcedDismount")
+            self.lua(cast, "local n = GetSpellInfo(18960) if n then CastSpellByName(n) end", 3000)
+            self.step(cast, "WaitTimer", WaitTime=20000)
+        walk = ET.SubElement(home, "If", Condition="Me.MapId != 1")
+        walk.extend(self.snip("To Kalimdor.xml", faction))
+        nodes.append(home)
+        shrine = min(self.spawn["o"][15885], key=lambda p: p[1])
+        loop = ET.Element("While", Condition=both)
+        self.step(loop, "UseItemOn", QuestId=q, ItemId=agility, MobId=15885, ObjectType="GameObject", NumOfTimes=1, Range=10,
+                  CollectionDistance=100, WaitTime=5000, X=fmt(shrine[1]), Y=fmt(shrine[2]), Z=fmt(shrine[3]))
+        again = ET.SubElement(loop, "If", Condition=both)
+        self.step(again, "ForcedDismount")
+        self.lua(again, "UseItemByName(%d)" % agility, 3000)
+        self.step(again, "WaitTimer", WaitTime=5000)
+        nodes.append(loop)
+        return nodes, None
+
+    def salvage_steps(self, q, start):
+        opened = ET.Element("While", Condition="HasQuest(%d) && !HasItem(33044) && HasItem(33045)" % q)
+        self.lua(opened, "UseItemByName(33045)", 2000)
+        self.lua(opened, LOOT_ALL, 2000)
+        need = "HasQuest(%d) && HasItem(33044) && GetItemCount(33041) < 6" % q
+        loop = ET.Element("While", Condition=need)
+        ET.SubElement(loop, "RunTo", X=fmt(start[1]), Y=fmt(start[2]), Z=fmt(start[3]))
+        self.step(loop, "ForcedDismount")
+        here = start[1:3]
+        for x, y, z in SHIPWRECKS:
+            wreck = ET.SubElement(loop, "If", Condition=need)
+            self.swim(wreck, here, (x, y))
+            self.step(wreck, "MyCTM", X=fmt(x), Y=fmt(y), Z=fmt(z + 2))
+            self.lua(wreck, "UseItemByName(33044)", 1000)
+            self.step(wreck, "WaitTimer", WaitTime=5000)
+            self.step(wreck, "MyCTM", X=fmt(x), Y=fmt(y), Z=0)
+            here = (x, y)
+        self.swim(loop, here, start[1:3])
+        return [opened, loop], region(*start[:3])
+
     def special_steps(self, q, start, faction):
         """Steps for a quest that needs more than killing and looting, or None."""
+        if q in ITEM_ON:
+            return ([],) + self.item_on_steps(q, start) + (False,)
+        if q in RIFT_SPAWNS:
+            return ([],) + self.rift_steps(q, start) + (False,)
+        if q in SEA_LION:
+            return ([],) + self.sea_lion_steps(q, faction) + (False,)
+        if q == 11140:
+            return ([],) + self.salvage_steps(q, start) + (False,)
         if q in RECIPES:
             return ([],) + self.recipe_steps(q, start) + (False,)
         if q in CONTAINERS:
@@ -620,8 +779,25 @@ class Builder:
             quest.extend(over)
         return quest, nodes, start, region(*end[:3]), oregion, elite
 
+    def is_scripted(self, q, start):
+        """True when a curated step only says "collect" or "kill" for something that nothing in the world gives."""
+        r = self.quests[q]
+        if q in self.handled:
+            return False
+        for kind, ident in self.bare[q]:
+            if kind == "CollectItem":
+                if ident == r["StartItem"] or self.vendors.get(ident):
+                    continue
+                if not self.collect_sources(ident, max(r["QuestLevel"], r["MinLevel"]), start):
+                    return True
+            elif not self.spawn["n" if kind == "KillMob" else "o"].get(ident) and \
+                    not (kind == "KillMob" and any(e == ident for e, _ in self.bot_spawns)):
+                return True
+        return False
+
     def covered(self, folder):
         pick, turn, steps = {}, {}, set()
+        self.bare, self.handled, located = collections.defaultdict(set), set(), set()
         self.files_of = collections.defaultdict(set)
         path = os.path.join(self.pack, "Profile v3", folder)
         for f in sorted(os.listdir(path)):
@@ -632,6 +808,18 @@ class Builder:
                 if e.tag not in ("PickUp", "TurnIn", "If") and (e.get("QuestId") or "").isdigit():
                     steps.add(int(e.get("QuestId")))
                 steps.update(int(x) for x in CONDITION_ID.findall(e.get("Condition") or ""))
+            for e in root.findall("Quest"):
+                for o in e.iter("Objective"):
+                    if o.find(".//Hotspot") is not None or o.find(".//Vendor") is not None:
+                        located.add((int(e.get("Id")), self.target_of(o)))
+            for e in root.find("QuestOrder").iter("Objective"):
+                self.bare[int(e.get("QuestId"))].add(self.target_of(e))
+            for e in root.find("QuestOrder").iter("CustomBehavior"):
+                if (e.get("QuestId") or "").isdigit():
+                    self.handled.add(int(e.get("QuestId")))
+            for e in root.find("QuestOrder").iter():
+                if e.tag in ("If", "While") and any(c.tag == "CustomBehavior" for c in e):
+                    self.handled.update(int(x) for x in CONDITION_ID.findall(e.get("Condition") or ""))
             for e in root.iter("PickUp"):
                 q = int(e.get("QuestId"))
                 p = tuple(float(e.get(c)) for c in "XYZ") if e.get("X") else None
@@ -641,7 +829,13 @@ class Builder:
             for e in root.iter("TurnIn"):
                 turn.setdefault(int(e.get("QuestId")), (int(e.get("TurnInId") or 0),
                                 tuple(float(e.get(c)) for c in "XYZ") if e.get("X") else None))
+        for q, target in located:
+            self.bare[q].discard(target)
         return pick, turn, steps
+
+    @staticmethod
+    def target_of(e):
+        return e.get("Type"), int(e.get("ItemId") or e.get("MobId") or e.get("ObjectId") or 0)
 
     def file_maps(self, pick):
         votes = collections.defaultdict(collections.Counter)
@@ -691,10 +885,17 @@ class Builder:
                 known = q in pick and q in turn
                 if known and q not in steps and self.has_objectives(r):
                     known = False
+                scripted = False
                 if known and pick[q]:
                     giver = self.map_of(self.starters[q], pick[q])
                     if giver and self.special_steps(q, giver, faction):
                         known = False
+                    elif giver and not self.items_without_source(q, giver) and self.is_scripted(q, giver):
+                        try:
+                            self.generate(q, faction)
+                            known = False
+                        except Skip:
+                            scripted = True
                 why = self.classify(q)
                 if why in KIND_BY_INFO.values() and known:
                     why = None
@@ -760,6 +961,8 @@ class Builder:
                     a["Generated"] = 1
                 elif self.items_without_source(q, start):
                     a["NoSource"] = self.items_without_source(q, start)
+                if scripted:
+                    a["Scripted"] = 1
                 if r["TimeAllowed"]:
                     a["Timed"] = 1
                 if dependents.get(q):
