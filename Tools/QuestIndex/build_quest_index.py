@@ -245,9 +245,42 @@ STEPS = {
     13169: [("control", (30952,), {"enter": "object", "unit": (193058, 31110), "from": ("o", 193058), "spells": 58562, "range": 30,
                                    "pause": 4500, "skip": 45, "minutes": 25})],
     13220: [("get", (43568, 1), {}), ("get", (43567, 1), {}), ("use", (43564,), {"at": ("o", 193090), "wait": 35})],
+    13236: [("control", (31254, 32414), {"enter": "npc", "unit": (32404, 31268), "gossip": 1, "near": ("n", 32404), "from": ("n", 32404), "ground": 1,
+                                          "spells": (58912, 58916, 58913, 58916, 58917), "range": 5, "pause": 1500, "minutes": 60})],
+    13361: [("control", (32588, 31395), {"enter": "object", "unit": (194023, 32326), "near": ("mark", 0), "from": ("o", 194023),
+                                          "spells": (60642, 60644, 60617, 60672), "range": 5, "pause": 1100})],
+    13395: [("control", (31254, 32414), {"enter": "npc", "unit": (32404, 31268), "gossip": 1, "near": ("n", 32404), "from": ("n", 32404), "ground": 1,
+                                          "spells": (58912, 58916, 58913, 58916, 58917), "range": 5, "pause": 1500, "minutes": 60})],
+    13400: [("control", (32588, 31395), {"enter": "object", "unit": (194023, 32326), "near": ("mark", 0), "from": ("o", 194023),
+                                          "spells": (60642, 60644, 60617, 60672), "range": 5, "pause": 1100})],
     13364: [("get", (44784, 1), {}), ("use", (44784,), {"at": ("n", 32239), "wait": 2}), ("click", ("n", 32239), {"gossip": "1", "wait": 240})],
     13403: [("get", (44784, 1), {}), ("use", (44784,), {"at": ("n", 32239), "wait": 2}), ("click", ("n", 32239), {"gossip": "1", "wait": 240})],
     13549: [("special", None, {"minutes": 25})],
+    8536: [("get", (20406, 1), {}), ("get", (20407, 1), {}), ("get", (20408, 1), {}), ("special", None, {"minutes": 40})],
+    8606: [("open", 21042, {}), ("use", (21041,), {"at": ("o", 180659), "mob": 15554, "wait": 120})],
+    10566: [("open", 30650, {})] + [step for i in range(1, 5) for step in
+            (("get", (30655, 1), {"obj": i}), ("apply", (30650 + i, 21254), {"range": 14, "pause": 4000, "skip": 20, "obj": i, "minutes": 10}))],
+    10838: [("use", (31606,), {"at": (530, -266, 3162, -69), "mob": 22259, "wait": 285}),
+            ("click", ("n", 22258), {"near": ("at", (530, -266, 3162, -69)), "gossip": "1", "wait": 5})],
+    11421: [("control", (), {"enter": "item", "item": 34032, "unit": (27992, 27993), "from": ("n", 27992), "near": ("n", e), "spells": 43986,
+                             "range": 1000, "ground": 1, "pause": 10500, "obj": i, "minutes": 10})
+            for i, e in ((2, 24538), (3, 24646), (4, 24647))] +
+           [("control", (24533,), {"enter": "item", "item": 34032, "unit": (27992, 27993), "from": ("n", 27992), "near": ("n", 27992),
+                                   "spells": 43997, "range": 1000, "pause": 2200, "obj": 1, "minutes": 20})],
+    11494: [("control", (24824,), {"enter": "object", "unit": (186958, 24825), "gossip": 99, "from": ("o", 186958), "spells": 44610,
+                                   "range": 4, "pause": 6000, "skip": 50, "minutes": 45})],
+    11984: [("special", None, {"minutes": 25})],
+    12457: [("control", (27712, 27370), {"enter": "npc", "unit": 27714, "near": ("n", 27714), "spells": (49550, 49190), "range": 100,
+                                         "pause": 700, "minutes": 25})],
+    12887: [],
+    12892: [],
+    13091: [("control", (29880, 30243, 30250, 30632, 30725), {"enter": "object", "unit": (192774, 30645), "from": ("o", 192774),
+                                                              "spells": (57665, 57668), "range": 30, "pause": 1500, "minutes": 40})],
+    13144: [("special", None, {"minutes": 40})],
+    13232: [("click", ("n", 31304), {"gossip": "1", "wait": 3})],
+    13373: [("kill", (32770,), {"obj": 1}), ("kill", (32771,), {"obj": 2}),
+            ("control", (32769,), {"enter": "npc", "unit": (31839, 31856, 31840, 31838), "near": ("n", 31839), "spells": (59196, 59622, 59622, 59622),
+                                   "range": 1000, "pause": 900, "obj": 3})],
     12896: [("click", ("o", 191778), {"mob": 29851, "wait": 60})],
     12897: [("click", ("o", 191779), {"mob": 29851, "wait": 60})],
     611: [("use", (4027,), {"at": ("o", 2576), "mob": 2624, "dive": (0, -12130, 954, 4.9)})],
@@ -359,8 +392,12 @@ GOSSIP_TEXT = ("local o = {GetGossipOptions()} for i = 1, #o, 2 do if strfind(st
 # Quests that end at someone who only appears during the quest
 APPEARING = {12872: ("n", 29579, (571, 7989, -821, 968.3)), 12928: ("n", 29579, (571, 7989, -821, 968.3)),
              12855: ("n", 29579, (571, 7314, -1612, 944.6)), 12910: ("n", 29579, (571, 7314, -1612, 944.6)),
-             12896: ("n", 29799, (571, 7681, 1523, 850)), 12897: ("n", 29795, (571, 7585, 1483, 850))}
-GUNSHIP = (12896, 12897)
+             12896: ("n", 29799, (571, 7681, 1523, 850)), 12897: ("n", 29795, (571, 7585, 1483, 850)),
+             12887: ("n", 29804, (571, 8395.01, 2675.19, 657.913)), 12892: ("n", 29804, (571, 8395.01, 2675.19, 657.913)),
+             13232: ("n", 30344, (571, 7681, 1523, 850))}
+GUNSHIP = (12896, 12897, 13232)
+# Quests that SpecialQuest takes aboard a gunship and does from the air: {quest: giver}
+FLOWN = {12887: ("n", 29799, (571, 7681, 1523, 850)), 12892: ("n", 29795, (571, 7585, 1483, 850))}
 # Quests that end inside Voltarus, the bot has to leave it before it can turn them in
 VOLTARUS = (12661, 12669, 12676, 12677, 12713)
 # Quests that SpecialQuest takes and turns in while it does another one: {quest: that other quest}
@@ -376,7 +413,7 @@ NEUTRAL = {("n", 21782), ("n", 26260)}
 # Vendors standing in an instance entrance or another place full of elites
 UNREACHABLE_VENDORS = {2682, 2683}
 # Quests that need a player at the controls, taking them only ends in abandoning them
-BY_HAND = {7631, 8536, 8606, 10566, 10838, 11421, 11494, 11984, 12457, 12887, 12892, 13091, 13144, 13232, 13236, 13361, 13373, 13395, 13400}
+BY_HAND = {7631}
 DATADB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datadb")
 
 
@@ -1340,7 +1377,7 @@ class Builder:
             return "seasonal event"
         if (r.get("SpecialFlags") or 0) & 17 or r["Flags"] & 0x9000:
             return "repeatable, daily or weekly"
-        for rel in ([self.starters] if q not in PHASED_GIVERS else []) + ([self.enders] if q not in APPEARING and q not in PHASED_ENDERS else []):
+        for rel in ([self.starters] if q not in PHASED_GIVERS and q not in FLOWN and not (q in STEPS and self.starters[q][0][0] == "i") else []) + ([self.enders] if q not in APPEARING and q not in PHASED_ENDERS else []):
             if not any(k == "i" or self.spawn[k].get(i) for k, i in rel[q]):
                 if any(k != "i" and i in self.instanced[k] for k, i in rel[q]):
                     return "npc inside an instance"
@@ -1354,10 +1391,12 @@ class Builder:
         giver = self.pick_owner(self.starters[q], faction)
         if q in PHASED_GIVERS:
             giver = "n", PHASED_GIVERS[q], self.phased["n"][PHASED_GIVERS[q]][0]
+        if q in FLOWN:
+            giver = FLOWN[q]
         ender = giver if q in PHASED_ENDERS else APPEARING.get(q) or self.pick_owner(self.enders[q], faction, giver[2] if giver else None)
         if not ender:
             raise Skip("quest ender belongs to the other faction or is not spawned")
-        if giver and q not in PHASED_GIVERS and dist(giver[2], ender[2]) > 1:
+        if giver and q not in PHASED_GIVERS and q not in FLOWN and dist(giver[2], ender[2]) > 1:
             giver = self.pick_owner(self.starters[q], faction, ender[2])
         nodes = []
         if giver:
@@ -1366,22 +1405,30 @@ class Builder:
             if k == "o":
                 attrs["GiverType"] = "Object"
             attrs.update(X=fmt(start[1]), Y=fmt(start[2]), Z=fmt(start[3]))
-            nodes.append(ET.Element("PickUp", attrs))
+            if q in FLOWN:
+                nodes.append(ET.Element("CustomBehavior", File="SpecialQuest", QuestId=ident, MaxMinutes="30"))
+                have = ET.Element("If", Condition="HasQuest(%d)" % q)
+                ET.SubElement(have, "PickUp", attrs)
+                nodes.append(have)
+            else:
+                nodes.append(ET.Element("PickUp", attrs))
         else:
             item = next((i for k, i in self.starters[q] if k == "i"), None)
             if item is None:
                 raise Skip("quest giver belongs to the other faction or is not spawned")
             level = max(r["QuestLevel"], r["MinLevel"])
             sources = self.collect_sources(item, level, ender[2])
-            if not sources:
+            if not sources and q not in STEPS:
                 raise Skip("starting item has no open-world source")
-            guard, start = self.collect_things("!HasQuest(%d) && !HasItem(%d)" % (q, item), item, sources, ender[2])
-            nodes.append(guard)
+            start = ender[2]
+            if sources:
+                guard, start = self.collect_things("!HasQuest(%d) && !HasItem(%d)" % (q, item), item, sources, ender[2])
+                nodes.append(guard)
             have = ET.Element("If", Condition="!HasQuest(%d) && HasItem(%d)" % (q, item))
             ET.SubElement(have, "PickUp", QuestName=name, QuestId=ident, GiverName=self.name("i", item),
                           GiverId=str(item), GiverType="Item")
             nodes.append(have)
-        over, steps, oregion, elite = (giver or q in STEPS) and self.special_steps(q, start, faction) or self.objectives(q, start)
+        over, steps, oregion, elite = q in FLOWN and ([], [], None, False) or (giver or q in STEPS) and self.special_steps(q, start, faction) or self.objectives(q, start)
         nodes += steps
         if q in GUNSHIP + VOLTARUS:
             aboard = ET.Element("If", Condition="HasQuest(%d) && IsQuestCompleted(%d)" % (q, q))
