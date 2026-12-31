@@ -56,7 +56,28 @@ LOOT_ALL = "for i = GetNumLootItems(), 1, -1 do LootSlot(i) end"
 #   hunt   kill the enemies and open the objects until the item is there
 #   kill   kill the enemies until the quest is complete
 #   wait   stand still while an event runs, "retry" abandons the quest when it is over and nothing came of it
+#   special  let the SpecialQuest behavior do it, "elite" when it needs a strong character
+#   trade  collect samples on one continent and exchange them on the other, (sample, amount to carry, map, container)
 STEPS = {
+    2242: [("special", None, {})],
+    2478: [("special", None, {"elite": 1})],
+    4293: [("trade", (12230, 15, 1, 15103), {})],
+    5386: [("special", None, {})],
+    10111: [("special", None, {"elite": 1})],
+    10629: [("special", None, {})],
+    10712: [("special", None, {})],
+    11329: [("special", None, {})],
+    11723: [("use", (34981,), {"at": (571, 3514.68, 4532.1, -12.99), "mob": 25629, "wait": 60})],
+    11956: [("click", ("o", 188141), {"mob": 26225, "wait": 15})],
+    12050: [("special", None, {})],
+    12137: [("special", None, {})],
+    12467: [("click", ("n", 27843), {"gossip": "1", "mob": 26287, "wait": 120, "loot": 190127})],
+    12527: [("special", None, {})],
+    12569: [("use", (38564,), {"at": (571, 5403.35, 4893.72, -198.03), "mob": 28317, "wait": 60})],
+    12644: [("special", None, {})],
+    12713: [("special", None, {"elite": 1})],
+    12896: [("click", ("o", 191778), {"mob": 29851, "wait": 60})],
+    12897: [("click", ("o", 191779), {"mob": 29851, "wait": 60})],
     611: [("use", (4027,), {"at": ("o", 2576), "mob": 2624, "dive": (0, -12130, 954, 4.9)})],
     746: [("get", (4702, 5), {}), ("use", (4702,), {"at": "forge", "times": 5, "wait": 4})],
     778: [("wait", 90, {"mob": 2919, "retry": 1})],
@@ -164,7 +185,11 @@ STEPS = {
 GOSSIP_TEXT = ("local o = {GetGossipOptions()} for i = 1, #o, 2 do if strfind(strlower(o[i]), '%s') then "
                "SelectGossipOption((i + 1) / 2) end end")
 # Quests that end at someone who only appears during the quest
-APPEARING = {12872: ("n", 29579, (571, 7989, -821, 968.3)), 12928: ("n", 29579, (571, 7989, -821, 968.3))}
+APPEARING = {12872: ("n", 29579, (571, 7989, -821, 968.3)), 12928: ("n", 29579, (571, 7989, -821, 968.3)),
+             12896: ("n", 29799, (571, 7681, 1523, 850)), 12897: ("n", 29795, (571, 7585, 1483, 850))}
+GUNSHIP = (12896, 12897)
+# Quests whose giver only players on the quest line see: {quest: giver}
+PHASED_GIVERS = {12137: 26924, 12896: 29804, 12897: 29804}
 # Vendors standing in an instance entrance or another place full of elites
 UNREACHABLE_VENDORS = {2682, 2683}
 DATADB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datadb")
@@ -761,7 +786,26 @@ class Builder:
                 goal += " && !HasItem(%d)" % o["unless"]
             elite |= any(((self.npc.get(e) or {}).get("rank") or 0) in (1, 2, 3) for e in [o.get("mob")] +
                          (list(main) if kind in ("fight", "hunt", "kill") else []))
-            if kind == "get":
+            if kind == "special":
+                self.step(ET.SubElement(loop, "If", Condition=goal), "SpecialQuest", QuestId=q)
+                elite |= "elite" in o
+                seen.append(start)
+            elif kind == "trade":
+                item, count, m, box = main
+                anchor = min((p for k, e in self.sources[item] for p in self.spawn[k].get(e, ()) if p[0] == m), key=lambda p: p[1:])
+                sources = self.collect_sources(item, max(r["QuestLevel"], r["MinLevel"]), anchor)
+                trip = ET.SubElement(loop, "If", Condition="%s && !HasItem(%d) && (Me.MapId == %d ? GetItemCount(%d) < %d : !HasItem(%d))"
+                                     % (goal, box, m, item, count, item))
+                away = ET.SubElement(trip, "If", Condition="Me.MapId != %d" % m)
+                away.extend(self.snip("To Kalimdor.xml", None))
+                guard, p = self.collect_things("%s && GetItemCount(%d) < %d" % (goal, item, count), item, sources, anchor, count)
+                trip.append(guard)
+                back = ET.SubElement(loop, "If", Condition="%s && (HasItem(%d) || HasItem(%d))" % (goal, item, box))
+                home = ET.SubElement(back, "If", Condition="Me.MapId != %d" % start[0])
+                home.extend(self.snip("To Eastern Kingdoms.xml", None))
+                self.step(back, "SpecialQuest", QuestId=q)
+                seen.append(p)
+            elif kind == "get":
                 item, count = main
                 sources = self.collect_sources(item, max(r["QuestLevel"], r["MinLevel"]), start)
                 if not sources:
@@ -1043,7 +1087,7 @@ class Builder:
             return "seasonal event"
         if (r.get("SpecialFlags") or 0) & 17 or r["Flags"] & 0x9000:
             return "repeatable, daily or weekly"
-        for rel in (self.starters,) if q in APPEARING else (self.starters, self.enders):
+        for rel in ([self.starters] if q not in PHASED_GIVERS else []) + ([self.enders] if q not in APPEARING else []):
             if not any(k == "i" or self.spawn[k].get(i) for k, i in rel[q]):
                 if any(k != "i" and i in self.instanced[k] for k, i in rel[q]):
                     return "npc inside an instance"
@@ -1055,10 +1099,12 @@ class Builder:
         r = self.quests[q]
         name, ident = r["LogTitle"], str(q)
         giver = self.pick_owner(self.starters[q], faction)
+        if q in PHASED_GIVERS:
+            giver = "n", PHASED_GIVERS[q], self.phased["n"][PHASED_GIVERS[q]][0]
         ender = APPEARING.get(q) or self.pick_owner(self.enders[q], faction, giver[2] if giver else None)
         if not ender:
             raise Skip("quest ender belongs to the other faction or is not spawned")
-        if giver and dist(giver[2], ender[2]) > 1:
+        if giver and q not in PHASED_GIVERS and dist(giver[2], ender[2]) > 1:
             giver = self.pick_owner(self.starters[q], faction, ender[2])
         nodes = []
         if giver:
@@ -1084,6 +1130,10 @@ class Builder:
             nodes.append(have)
         over, steps, oregion, elite = giver and self.special_steps(q, start, faction) or self.objectives(q, start)
         nodes += steps
+        if q in GUNSHIP:
+            aboard = ET.Element("If", Condition="HasQuest(%d) && IsQuestCompleted(%d)" % (q, q))
+            self.step(aboard, "SpecialQuest", QuestId=q)
+            nodes.append(aboard)
         k, i, end = ender
         attrs = {"QuestName": name, "QuestId": ident, "TurnInName": self.name(k, i), "TurnInId": str(i)}
         if k == "o":
