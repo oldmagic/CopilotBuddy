@@ -98,6 +98,11 @@ class Builder:
         self.go = {r["entry"]: r for r in self.t["gameobject_template"]}
         self.item = {r["entry"]: r for r in self.t["item_template"]}
         self.spawn = {"n": self.spawns("creature"), "o": self.spawns("gameobject")}
+        self.phased = {k: collections.defaultdict(list) for k in "no"}
+        for k, n in (("n", "creature"), ("o", "gameobject")):
+            for r in self.t[n]:
+                if r["map"] in WORLD:
+                    self.phased[k][r["id"]].append((r["map"], r["position_x"], r["position_y"], r["position_z"]))
         self.instanced = {k: {r["id"] for r in self.t[n] if r["map"] not in WORLD}
                           for k, n in (("n", "creature"), ("o", "gameobject"))}
         self.starters, self.enders = collections.defaultdict(list), collections.defaultdict(list)
@@ -458,6 +463,10 @@ class Builder:
                 d = math.hypot(p[1] - point[0], p[2] - point[1]) if point else 0
                 if best is None or d < best[0]:
                     best = (d, p)
+        if best is None and point:
+            near = [p for k, i in owners if k != "i" for p in self.phased[k].get(i, ())
+                    if math.hypot(p[1] - point[0], p[2] - point[1]) < 150]
+            best = (0, near[0]) if near else None
         return best[1] if best else None
 
     def dependents(self):
@@ -497,7 +506,7 @@ class Builder:
                     s = self.map_of(self.starters[q], pick[q])
                     e = self.map_of(self.enders[q], turn[q][1])
                     if pick[q]:
-                        start = ((s or e or (0,))[0],) + pick[q]
+                        start = ((s or e or (file_maps[min(self.files_of[q])],))[0],) + pick[q]
                     else:
                         start = s or e
                     point = pick[q] or turn[q][1]
@@ -545,6 +554,8 @@ class Builder:
                 a.update({k: v for k, v in optional.items() if v})
                 if source == "generated":
                     a["Generated"] = 1
+                if r["TimeAllowed"]:
+                    a["Timed"] = 1
                 if dependents.get(q):
                     a["After"] = ",".join(map(str, dependents[q]))
                 if group or info:
