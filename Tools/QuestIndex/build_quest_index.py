@@ -28,7 +28,16 @@ TABLES = ("quest_template quest_template_addon creature_queststarter creature_qu
           "gameobject_questender creature gameobject game_event_creature_quest game_event_gameobject_quest "
           "game_event_creature game_event_gameobject areatrigger_involvedrelation disables gameobject_template "
           "creature_template item_template creature_loot_template gameobject_loot_template reference_loot_template "
-          "npc_vendor areatrigger quest_poi").split()
+          "npc_vendor areatrigger quest_poi quest_poi_points").split()
+# Quests whose item is made by using something: {quest: ({part: count}, item to use)}
+RECIPES = {5051: ({12722: 1}, 12722), 6022: ({15447: 7}, 15454), 11144: ({33050: 4}, 33050),
+           11986: ({35737: 8}, 35739), 12026: ({35737: 8}, 35739)}
+# Quests that hand out a closed container with the items: {quest: (container, items inside)}
+CONTAINERS = {3845: (11107, (11104, 11105, 11106)), 9467: (24336, (23682,))}
+# Quests whose enemy appears when an object is used: {quest: (object, item the enemy drops)}
+SUMMONS = {9467: (181672, 23688)}
+# Vendors standing in an instance entrance or another place full of elites
+UNREACHABLE_VENDORS = {2682, 2683}
 DATADB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datadb")
 
 
@@ -133,6 +142,14 @@ class Builder:
         for r in self.t["quest_poi"]:
             if r["MapID"] in WORLD:
                 self.markers[r["QuestID"]].add(r["ObjectiveIndex"])
+        points = collections.defaultdict(list)
+        for r in self.t["quest_poi_points"]:
+            points[r["QuestID"], r["Idx1"]].append((r["X"], r["Y"]))
+        self.marker_points = collections.defaultdict(list)
+        for r in self.t["quest_poi"]:
+            if r["MapID"] in WORLD:
+                self.marker_points[r["QuestID"], r["ObjectiveIndex"]] += [
+                    (r["MapID"], x, y, 0) for x, y in points[r["QuestID"], r["id"]]]
         self.load_loot()
         self.load_bot_loot()
         self.npc_side()
@@ -169,6 +186,7 @@ class Builder:
                         old = self.sources[item].get((kind, o), (0, 0))
                         self.sources[item][(kind, o)] = (max(pct, old[0]), quest or old[1])
         self.vendors = collections.defaultdict(list)
+        self.stock = {(r["item"], r["entry"]): r["maxcount"] or 0 for r in self.t["npc_vendor"]}
         for r in self.t["npc_vendor"]:
             if not r["ExtendedCost"]:
                 self.vendors[r["item"]].append(r["entry"])
@@ -258,12 +276,12 @@ class Builder:
         ranked = sorted(found, key=lambda k: min(dist(anchor, p) for p in self.spawn[k[0]][k[1]]))
         return ranked[:10]
 
-    def collect_things(self, condition, item, sources, anchor):
+    def collect_things(self, condition, item, sources, anchor, count=1):
         kind = sources[0][0]
         entries = [e for k, e in sources if k == kind]
         points = self.hotspots(kind, entries, anchor)
         start = points[0]
-        attrs = {"File": "CollectThings", "CollectItemId": str(item), "CollectItemCount": "1",
+        attrs = {"File": "CollectThings", "CollectItemId": str(item), "CollectItemCount": str(count),
                  "HuntingGroundRadius": "120"}
         for n, e in enumerate(entries[:8]):
             attrs[("MobId" if kind == "n" else "ObjectId") + (str(n + 1) if n else "")] = str(e)
@@ -302,6 +320,126 @@ class Builder:
         ET.SubElement(loop, "CustomBehavior", File="Misc\\RunLua", Lua="UseItemByName(%d)" % parts[0][0], WaitTime="4000")
         nodes.append(loop)
         return [], nodes, regions.pop(), False
+
+    @staticmethod
+    def lua(parent, code, wait):
+        ET.SubElement(parent, "CustomBehavior", File="Misc\\RunLua", Lua=code, WaitTime=str(wait))
+
+    def recipe_steps(self, q, start):
+        r, (parts, use) = self.quests[q], RECIPES[q]
+        whole = next(r["RequiredItemId%d" % i] for i in range(1, 7) if r["RequiredItemId%d" % i])
+        need = "HasQuest(%d) && !HasItem(%d)" % (q, whole)
+        loop, where = ET.Element("While", Condition=need), None
+        for part, count in parts.items():
+            sources = self.collect_sources(part, max(r["QuestLevel"], r["MinLevel"]), start)
+            if not sources:
+                raise Skip("item has no open-world source (crafted, scripted or container)")
+            guard, where = self.collect_things("%s && GetItemCount(%d) < %d" % (need, part, count),
+                                               part, sources, start, count)
+            loop.append(guard)
+        ready = " && ".join([need] + ["GetItemCount(%d) >= %d" % x for x in parts.items()])
+        self.lua(ET.SubElement(loop, "If", Condition=ready), "UseItemByName(%d)" % use, 4000)
+        return [loop], region(*where[:3])
+
+    def container_steps(self, q, start):
+        container, items = CONTAINERS[q]
+        nodes, where = [], start
+        for item in items:
+            loop = ET.Element("While", Condition="HasQuest(%d) && !HasItem(%d) && HasItem(%d)" % (q, item, container))
+            self.lua(loop, "UseItemByName(%d)" % container, 2000)
+            self.lua(loop, "for i = GetNumLootItems(), 1, -1 do LootSlot(i) end", 2000)
+            nodes.append(loop)
+        if q in SUMMONS:
+            entry, drop = SUMMONS[q]
+            where = min(self.spawn["o"][entry], key=lambda p: dist(start, p))
+            loop = ET.Element("While", Condition="HasQuest(%d) && !HasItem(%d)" % (q, drop))
+            ET.SubElement(loop, "CustomBehavior", File="InteractWith", MobId=str(entry), ObjectType="GameObject",
+                          Range="4", WaitTime="5000", X=fmt(where[1]), Y=fmt(where[2]), Z=fmt(where[3]))
+            ET.SubElement(loop, "CustomBehavior", File="WaitTimer", WaitTime="15000")
+            nodes.append(loop)
+        return nodes, region(*where[:3])
+
+    def filled_at(self, q):
+        """(item, tool, spell focus, point, range) of a quest whose tool only works at one place, or None."""
+        r = self.quests[q]
+        tool = r["StartItem"]
+        info = self.item.get(tool) or {}
+        if not tool or (info.get("spellid_1") or 0) <= 0 or info.get("InventoryType"):
+            return None
+        wanted = [(i, r["RequiredItemId%d" % i]) for i in range(1, 7) if r["RequiredItemId%d" % i] not in (0, None, tool)]
+        extra = [r["ItemDrop%d" % i] for i in range(1, 5) if r["ItemDrop%d" % i] not in (0, None, tool)]
+        if len(wanted) != 1 or extra or any(r["RequiredNpcOrGo%d" % i] for i in range(1, 5)):
+            return None
+        slot, item = wanted[0]
+        spots = self.marker_points.get((q, 3 + slot), [])
+        if self.sources.get(item) or self.vendors.get(item) or len(spots) != 1:
+            return None
+        near = sorted((dist(spots[0], p), e, p) for e, r in self.go.items() if r["type"] == 8 and (r["Data0"] or 0) != 4
+                      for p in self.spawn["o"].get(e, ()) if p[0] == spots[0][0] and dist(spots[0], p) < 50)
+        if not near:
+            return None
+        exact = any(dist(spots[0], p) < 1 for k in "no" for ps in self.spawn[k].values() for p in ps if p[0] == spots[0][0])
+        if exact and near[0][0] > 30:
+            return None
+        point = near[0][2]
+        radius = min(self.go[e]["Data1"] or 5 for _, e, p in near if dist(point, p) < 5)
+        return item, tool, near[0][1], point, min(10, max(2.5, 0.4 * radius))
+
+    def fill_steps(self, q, start):
+        item, tool, focus, p, reach = self.filled_at(q)
+        need = "HasQuest(%d) && !HasItem(%d)" % (q, item)
+        loop = ET.Element("While", Condition=need)
+        ET.SubElement(loop, "CustomBehavior", File="UseItemOn", QuestId=str(q), ItemId=str(tool), MobId=str(focus),
+                      ObjectType="GameObject", NumOfTimes="1", Range=fmt(reach), CollectionDistance="100",
+                      WaitTime="5000", X=fmt(p[1]), Y=fmt(p[2]), Z=fmt(p[3]))
+        again = ET.SubElement(loop, "If", Condition=need)
+        ET.SubElement(again, "CustomBehavior", File="ForcedDismount")
+        self.lua(again, "UseItemByName(%d)" % tool, 3000)
+        ET.SubElement(again, "CustomBehavior", File="WaitTimer", WaitTime="5000")
+        return [loop], region(*p[:3])
+
+    def bought(self, q, start, faction):
+        """The vendors of a quest that only wants goods a vendor has enough of, or None."""
+        r, out = self.quests[q], []
+        if any(r["RequiredNpcOrGo%d" % i] for i in range(1, 5)) or not self.items_without_source(q, start):
+            return None
+        for i in range(1, 7):
+            item, count = r["RequiredItemId%d" % i], r["RequiredItemCount%d" % i]
+            if not item:
+                continue
+            found = [(dist(start, p), v, p) for v in self.vendors.get(item, ()) if v not in UNREACHABLE_VENDORS
+                     and self.side.get(("n", v), faction) == faction
+                     and (not self.stock[item, v] or self.stock[item, v] >= count)
+                     for p in self.spawn["n"].get(v, ()) if region(*p[:3]) == region(*start[:3])]
+            if not found:
+                return None
+            out.append((item, count) + min(found)[1:])
+        return out or None
+
+    def buy_steps(self, q, start, faction):
+        over, nodes = [], []
+        for item, count, v, p in self.bought(q, start, faction):
+            o = ET.Element("Objective", Type="CollectItem", ItemId=str(item), CollectCount=str(count))
+            ET.SubElement(ET.SubElement(o, "CollectFrom"), "Vendor", Name=self.name("n", v), Id=str(v))
+            ET.SubElement(ET.SubElement(o, "Hotspots"), "Hotspot", X=fmt(p[1]), Y=fmt(p[2]), Z=fmt(p[3]))
+            over.append(o)
+            nodes.append(ET.Element("Objective", QuestName=self.quests[q]["LogTitle"], QuestId=str(q),
+                                    Type="CollectItem", ItemId=str(item), CollectCount=str(count)))
+        return over, nodes, region(*p[:3])
+
+    def special_steps(self, q, start, faction):
+        """Steps for a quest that needs more than killing and looting, or None."""
+        if q in RECIPES:
+            return ([],) + self.recipe_steps(q, start) + (False,)
+        if q in CONTAINERS:
+            return ([],) + self.container_steps(q, start) + (False,)
+        if self.combined_parts(q, start):
+            return self.combine_steps(q, start)
+        if self.filled_at(q):
+            return ([],) + self.fill_steps(q, start) + (False,)
+        if self.bought(q, start, faction):
+            return self.buy_steps(q, start, faction) + (False,)
+        return None
 
     def unattackable(self, entry):
         r = self.npc[entry]
@@ -468,8 +606,7 @@ class Builder:
             ET.SubElement(have, "PickUp", QuestName=name, QuestId=ident, GiverName=self.name("i", item),
                           GiverId=str(item), GiverType="Item")
             nodes.append(have)
-        combined = giver and self.combined_parts(q, start)
-        over, steps, oregion, elite = self.combine_steps(q, start) if combined else self.objectives(q, start)
+        over, steps, oregion, elite = giver and self.special_steps(q, start, faction) or self.objectives(q, start)
         nodes += steps
         k, i, end = ender
         attrs = {"QuestName": name, "QuestId": ident, "TurnInName": self.name(k, i), "TurnInId": str(i)}
@@ -556,7 +693,7 @@ class Builder:
                     known = False
                 if known and pick[q]:
                     giver = self.map_of(self.starters[q], pick[q])
-                    if giver and self.combined_parts(q, giver):
+                    if giver and self.special_steps(q, giver, faction):
                         known = False
                 why = self.classify(q)
                 if why in KIND_BY_INFO.values() and known:
