@@ -31,8 +31,9 @@ public class ForcedQuestTurnIn : ForcedBehavior
     private static readonly Frame QuestFrameCompleteButton = new Frame("QuestFrameCompleteButton");
     private int completeQuestAttempts;
 
-    public ForcedQuestTurnIn(uint questId, string questName, uint npcId, string npcName, WoWPoint location)
+    public ForcedQuestTurnIn(uint questId, string questName, uint npcId, string npcName, WoWPoint location, QuestObjectType? turnInType = null)
     {
+        this.TurnInType = turnInType;
         this.QuestId = questId;
         this.QuestName = questName;
         this.NpcId = npcId;
@@ -60,6 +61,8 @@ public class ForcedQuestTurnIn : ForcedBehavior
     public string NpcName { get; private set; }
 
     public WoWPoint Location { get; private set; }
+
+    public QuestObjectType? TurnInType { get; private set; }
 
     public override void Dispose()
     {
@@ -96,7 +99,8 @@ public class ForcedQuestTurnIn : ForcedBehavior
             {
                 Name = this.NpcName,
                 Entry = this.NpcId,
-                Location = this.Location
+                Location = this.Location,
+                QuestGiverType = this.TurnInType
             }))),
             (Composite)new Decorator((CanRunDecoratorDelegate)(context => !(BotPoi.Current.AsObject != (WoWObject)null) ? (double)ForcedQuestTurnIn.Me.Location.DistanceSqr(BotPoi.Current.Location) > 16.0 : !BotPoi.Current.AsObject.WithinInteractRange), (Composite)new ActionMoveToPoi()),
             (Composite)new Decorator((CanRunDecoratorDelegate)(context => BotPoi.Current.AsObject != (WoWObject)null && BotPoi.Current.AsObject.WithinInteractRange), (Composite)new Sequence((ContextChangeHandler)(context => (object)BotPoi.Current.AsObject), new Composite[9]
