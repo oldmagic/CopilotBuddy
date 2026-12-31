@@ -82,6 +82,172 @@ STEPS = {
     12676: [("special", None, {"elite": 1, "minutes": 90})],
     12677: [("special", None, {"elite": 1, "minutes": 45})],
     12713: [("special", None, {"elite": 1, "minutes": 30})],
+    375: [("get", (2876, 5), {}), ("buy", 2320, {})],
+    384: [("get", (2886, 6), {}), ("buy", 2894, {})],
+    1471: [("use", (6284,), {"at": ("o", 37097), "mob": 5676, "wait": 30})],
+    1504: [("use", (7464,), {"at": ("o", 105576), "mob": 5676, "wait": 30})],
+    1513: [("use", (6626,), {"at": ("o", 105576), "mob": 5677, "wait": 30})],
+    1689: [("use", (6928,), {"at": ("o", 92015), "mob": 5676, "wait": 30})],
+    1739: [("use", (6913,), {"at": ("o", 92015), "mob": 5677, "wait": 30})],
+    4971: [("click", ("o", 175795), {"item": 12627, "range": 20, "mob": 10717, "wait": 30})],
+    5211: [("special", None, {"minutes": 45})],
+    5621: [("special", None, {})],
+    5624: [("special", None, {})],
+    5625: [("special", None, {})],
+    5648: [("special", None, {})],
+    5650: [("special", None, {})],
+    6124: [("apply", (15826, 12298), {"range": 5, "minutes": 40})],
+    6129: [("apply", (15826, 12296), {"range": 5, "minutes": 40})],
+    7640: [("use", (18752,), {"at": (0, 2975, -2780, 112), "mob": 14564, "wait": 45})],
+    9067: [("buy", 22775, {}), ("buy", 22776, {}), ("buy", 22777, {})],
+    9563: [("buy", 23848, {})],
+    9586: [("special", None, {})],
+    9619: [("use", (23732,), {"at": ("o", 181670), "mob": 5676, "wait": 30})],
+    9629: [("apply", (23995, 17326), {"range": 20})],
+    9923: [("get", (25490, 1), {}), ("click", ("o", 182349), {"key": 25490, "wait": 5})],
+    9924: [("get", (25509, 1), {}), ("click", ("o", 182350), {"key": 25509, "wait": 5})],
+    9948: [("get", (25604, 1), {}), ("click", ("o",) + tuple(range(182484, 182505)), {"key": 25604, "limit": 12})],
+    9955: [("get", (25648, 1), {}), ("click", ("o", 182521), {"key": 25648, "wait": 5})],
+    10256: [("get", (28786, 1), {}), ("use", (28786,), {"at": ("o", 183507), "wait": 30})],
+    10274: [("use", (29101,), {"at": ("o", 184108), "mob": 18544, "wait": 60})],
+    10323: [("get", (29411, 1), {}), ("click", ("o", 184312), {"gossip": "1", "wait": 150})],
+    10365: [("get", (29411, 1), {}), ("click", ("o", 184312), {"gossip": "1", "wait": 150})],
+    10422: [("get", (29742, 1), {}), ("click", ("o", 184588), {"key": 29742, "wait": 5})],
+    10446: [("get", (29912, 1), {}), ("click", ("o", 184725), {"key": 29912, "wait": 10})],
+    10506: [("apply", (30251, 20058), {"pause": 4000, "skip": 120})],
+    10512: [("apply", (30353, 19995), {"range": 28, "pause": 15000, "skip": 60, "minutes": 25})],
+    10544: [("use", (30479,), {"at": ("mark", 0, i), "mob": 21446, "wait": 15, "obj": 1}) for i in range(8)] +
+           [("use", (30479,), {"at": ("mark", 1, i), "mob": 21452, "wait": 15, "obj": 2}) for i in range(4)],
+    10545: [("apply", (30353, 19995), {"range": 28, "pause": 15000, "skip": 60, "minutes": 25})],
+    10584: [("click", ("o", 184906), {"then": (30656, 21729), "reach": 9, "mob": 21729, "wait": 15})],
+    10585: [("get", (30672, 1), {}), ("use", (30672,), {"at": ("o", 184907), "mob": 21735, "wait": 60})],
+    10607: [("special", None, {"minutes": 30})],
+    10657: [("get", (30849, 5), {}), ("fight", (30818, 20749), {})],
+    10672: [("control", (21462,), {"enter": "object", "unit": (185008, 21909), "spells": 37851, "range": 27, "skip": 300, "minutes": 25})],
+    10714: [("apply", (31128, 22384), {"range": 23, "pause": 20000, "minutes": 25})],
+    10720: [("control", (), {"enter": "spot", "item": 31141, "from": ("o", 185207), "unit": 22189, "near": ("n", 22356, 22367, 22368),
+                             "spells": (42347, 38629), "range": 5, "each": 1})],
+    10723: [("get", (31754, 3), {}), ("click", ("o", 185234), {"key": 31752, "wait": 45}),
+            ("use", (31754,), {"at": ("o", 185295), "times": 3, "wait": 3})],
+    10724: [("get", (31755, 1), {}), ("use", (31144,), {"at": ("o", 185307), "wait": 25})],
+    10742: [("use", (31146,), {"at": ("o", 185309), "mob": 20555, "wait": 240})],
+    10747: [("apply", (31129, 21387), {"range": 13, "skip": 20})],
+    10802: [("get", (31754, 3), {}), ("click", ("o", 185234), {"key": 31827, "wait": 45}),
+            ("use", (31754,), {"at": ("o", 185295), "times": 3, "wait": 3})],
+    10806: [("use", (31808,), {"at": ("o", 185309), "mob": 20555, "wait": 240})],
+    10821: [("get", (31536, 5), {})] + [("click", ("o", e), {"key": 31536}) for e in (185197, 185198, 185196, 185195)] +
+           [("click", ("o", 185193), {"key": 31536, "mob": 19963, "wait": 90})],
+    10857: [("control", (), {"enter": "item", "item": 31678, "reach": 18, "unit": 16943, "near": ("n", 22348, 22350, 22351),
+                             "from": ("n", 16943), "spells": 38920, "range": 12, "each": 1, "minutes": 25})],
+    11126: [("click", ("n", 23602), {"gossip": "1", "wait": 6})],
+    11133: [("click", ("n", 4979), {"gossip": "1", "wait": 3})],
+    11145: [("get", (33061, 1), {}), ("click", ("o", 186287), {"key": 33061, "wait": 3})],
+    11146: [("apply", (33069, 4351, 4352), {"hp": 20, "range": 13, "pause": 2000, "skip": 30, "minutes": 30})],
+    11147: [("use", (33070,), {"at": ("n", 23727), "wait": 10})],
+    11152: [("use", (33082,), {"at": ("o", 186324), "wait": 25})],
+    11162: [("use", (33095,), {"at": ("o", 186336), "mob": 23789, "wait": 90})],
+    11170: [("bomb", (24120,), {"unit": 23816, "item": 33349, "near": ("n", 23816), "gossip": 99, "range": 75, "pause": 500, "minutes": 30})],
+    11180: [("kill", (23554, 23555), {})],
+    11183: [("use", (33113,), {"at": ("o", 186424), "mob": 23864, "wait": 60})],
+    11209: [("use", (33166,), {"at": (1, -4255, -3915, -2), "mob": 23928, "wait": 60, "dive": "giver"})],
+    11227: [("get", (33238, 5), {}), ("use", (33221,), {"at": ("o", 186613), "wait": 3}), ("use", (33238,), {"times": 5, "wait": 5})],
+    11232: [("use", (33335,), {"at": ("n", 23957), "wait": 4, "obj": 1}), ("use", (33335,), {"at": ("n", 23972), "wait": 4, "obj": 2})],
+    11249: [("use", (33339,), {"at": ("o", 186586), "mob": 23671, "wait": 60})],
+    11255: [("get", (33308, 1), {}), ("click", ("o",) + tuple(range(186568, 186576)), {"key": 33308})],
+    11282: [("apply", (33563, 24161), {"near": ("mark", 0), "range": 4, "dead": 1, "obj": 1}),
+            ("apply", (33563, 24016), {"near": ("mark", 1), "range": 4, "dead": 1, "obj": 2}),
+            ("apply", (33563, 24162), {"near": ("mark", 2), "range": 4, "dead": 1, "obj": 3})],
+    11283: [("kill", (23653, 23655, 23657), {})],
+    11285: [("use", (33472,), {"at": ("n", e), "wait": 4, "obj": i}) for i, e in enumerate((24182, 24183, 24185, 24184), 1)],
+    11307: [("apply", (33621, 23564, 24198, 24199), {"range": 13, "pause": 3000, "skip": 300, "minutes": 25})],
+    11309: [("get", (33611, 6), {}), ("buy", 33612, {})],
+    11310: [("control", (23564, 24198, 24199), {"enter": "spot", "item": 33613, "from": ("n", 23564), "unit": 23575, "spells": 42166,
+                                                "range": 5, "pause": 2000, "minutes": 30})],
+    11332: [("bomb", (24290,), {"unit": 23859, "item": 33634, "near": ("n", 23859), "gossip": 99, "range": 100, "pause": 700, "ground": 1,
+                                "minutes": 30})],
+    11410: [("use", (34013,), {"at": ("o", 186770), "mob": 24500, "wait": 45})],
+    11429: [("use", (34051,), {"at": ("mark", 0, 0), "wait": 75})],
+    11489: [("control", (), {"enter": "object", "unit": (186958, 24806, 24821, 24823, 24825), "gossip": 99, "from": ("o", 186958),
+                             "near": ("n", 24820), "spells": (44550, 44610), "range": 4, "pause": 6000, "minutes": 10})],
+    11587: [("get", (34688, 1), {}), ("click", ("o", 187561), {"key": 34688, "wait": 5})],
+    11652: [("control", (25332, 25333, 25352, 25463, 25469, 25619, 25622, 27874, 28144),
+             {"enter": "npc", "unit": 25334, "spells": (50672, 50677), "range": 55, "min": 11, "ground": 1, "pause": 1500, "skip": 10,
+              "obj": 1, "minutes": 40}),
+            ("control", (27106, 27107, 27108, 27110), {"enter": "npc", "unit": 25334, "spells": 47962, "range": 4, "obj": 2, "minutes": 25})],
+    11676: [("get", (34908, 1), {}), ("click", ("o",) + tuple(range(187854, 187875)), {"key": 34908, "limit": 12})],
+    11690: [("control", (), {"enter": "item", "item": 34954, "unit": 25596, "near": ("n", 25596), "home": "giver", "spells": 45877,
+                             "range": 12, "minutes": 45})],
+    11959: [("get", (35688, 1), {}), ("use", (35688,), {"at": ("n", 26196), "wait": 4})],
+    11982: [("get", (35734, 5), {}), ("apply", (35734, 26264), {"range": 80, "min": 32, "ground": 1, "pause": 4500, "minutes": 25})],
+    11989: [("get", (38083, 1), {}), ("use", (38083,), {"at": ("n", 26423), "wait": 4}), ("click", ("n", 26423), {"gossip": "1", "wait": 5})],
+    11990: [("get", (37085, 3), {}), ("get", (35795, 1), {}), ("buy", 18256, {})],
+    12029: [("apply", (35908, 26570), {"range": 60, "min": 31, "ground": 1, "pause": 2500, "minutes": 30})],
+    12083: [("get", (36779, 1), {}), ("use", (36779,), {"at": ("o", 188474, 2893, 1816), "wait": 8})],
+    12084: [("get", (36779, 1), {}), ("use", (36779,), {"at": ("o", 188474, 2893, 1816), "wait": 8})],
+    12111: [("apply", (36818, 26615), {"range": 15, "obj": 1}), ("apply", (36818, 26482), {"range": 15, "obj": 2})],
+    12180: [step for i, e in enumerate((27113, 27114, 27115), 1) for step in
+            (("get", (37013, 1), {"obj": i}), ("use", (37013,), {"at": ("n", e), "wait": 7, "obj": i}))],
+    12214: [("control", (), {"enter": "item", "item": 37202, "unit": 27213, "guard": 27206, "near": ("n", 27213), "home": "giver",
+                             "spells": 48297, "range": 12, "minutes": 45})],
+    12247: [("click", ("n", 27274), {"gossip": "1", "obj": 1, "wait": 3}), ("click", ("n", 27275), {"gossip": "1", "obj": 2, "wait": 3})],
+    12267: [("use", (37539,), {"at": ("n", 27355), "wait": 5, "obj": 1}), ("kill", (27355,), {})],
+    12308: [("control", (27408,), {"enter": "npc", "unit": 27409, "near": ("mark", 0), "spells": (48677, 48768), "range": 1000,
+                                   "pause": 5200, "skip": 6, "minutes": 20})],
+    12326: [("control", (27607,), {"enter": "npc", "unit": 27587, "spells": 49109, "range": 9, "skip": 20, "pause": 12000, "obj": 1, "minutes": 40}),
+            ("control", (), {"enter": "npc", "unit": 27587, "home": ("mark", 1, 0), "near": ("n", 27587), "spells": 49081, "range": 14,
+                             "obj": 2, "minutes": 20})],
+    12462: [("kill", (27805,), {"obj": 1}), ("kill", (27826,), {"obj": 2}),
+            ("kill", (27800, 27824, 27823, 27799, 27835, 27836, 27797), {"obj": 3})],
+    12481: [("apply", (33581, 24238), {"range": 35, "pause": 8000, "skip": 20})],
+    12484: [("get", (38149, 1), {}), ("use", (38149,), {"at": ("o", 190224), "wait": 6})],
+    12512: [step for i, e in enumerate((28133, 28141, 28143), 1) for step in
+            (("click", ("n", e), {"item": 38330, "range": 4, "obj": i, "wait": 6}),
+             ("use", (), {"at": ("mark", -1, 0), "wait": 5, "obj": i}))],
+    12589: [("apply", (38573, 28053), {"near": ("n", 28054), "range": 14, "skip": 2})],
+    12632: [("apply", (38676, 28404), {"dead": 1, "minutes": 25})],
+    12652: [("apply", (38701, 28565), {"range": 12, "pause": 9000})],
+    12659: [("apply", (38731, 28600, 28465), {"dead": 1, "minutes": 30})],
+    12662: [("click", ("o", 190695), {"pause": 14, "then": (39041, 28639), "reach": 14, "mob": 28636, "wait": 90})],
+    12668: [("kill", (28747, 28748), {})],
+    12674: [("apply", (39158, e), {"range": 30, "pause": 4000, "skip": 45, "obj": i}) for i, e in enumerate((28752, 28754, 28756), 1)],
+    12685: [("use", (39187,), {"at": ("o", 190739), "mob": 28795, "wait": 60})],
+    12707: [("control", (28861,), {"enter": "item", "board": 1, "item": 39268, "reach": 14, "unit": 28851, "from": ("n", 28851),
+                                   "spells": (52603, 52601), "range": 6, "pause": 1200, "skip": 8, "minutes": 25})],
+    12810: [("apply", (40551, 29392), {"dead": 1, "range": 9, "minutes": 30})],
+    12814: [("get", (40970, 1), {}), ("special", None, {})],
+    12823: [("use", (41431,), {"at": ("mark", 0, 0), "wait": 10, "obj": 1}), ("wait", 45, {"at": ("mark", 1, 0), "mob": 29626})],
+    12855: [("control", (29696,), {"enter": "spot", "item": 41430, "near": ("mark", 0), "from": ("mark", 0, 0), "unit": 29677, "spells": 54997,
+                                   "range": 1000, "pause": 4000, "skip": 10, "obj": 1}), ("kill", (29695,), {})],
+    12865: [("get", (41340, 8), {}), ("apply", (41340, 29854), {"range": 38, "pause": 1500})],
+    12893: [("apply", (41366, e), {"hp": 2, "range": 9, "pause": 6000, "obj": i, "minutes": 10})
+            for i, e in enumerate((29769, 29770, 29840), 1)],
+    12910: [("control", (29696,), {"enter": "npc", "near": ("n", 29857), "unit": (29857, 29903, 29677), "spells": 54997, "range": 1000,
+                                   "pause": 4000, "skip": 10, "obj": 1}), ("kill", (29695,), {})],
+    12919: [("control", mobs, {"enter": "npc", "gossip": 3, "unit": (29647, 29884), "near": ("n",) + near, "spells": (55426, 55429, 55421),
+                               "range": 9, "pause": 1100, "skip": 15, "obj": i, "minutes": 30})
+            for i, mobs, near in ((2, (29872,), (29872,)), (4, (29821,), (29821,)), (3, (29895,), (28243,)),
+                                  (1, (29887, 29889, 29890, 29891, 29892, 29893, 29894, 29897, 29934, 29935), (29889, 29890, 29891, 29892, 29893, 29897)))],
+    12939: [("apply", (41372, 30037), {"range": 22, "pause": 2500, "minutes": 25})],
+    12967: [("kill", (30120,), {})],
+    12998: [("click", ("o", 192181), {"wait": 45})],
+    13037: [("click", ("n", 30395), {"gossip": "1", "wait": 90})],
+    13038: [("apply", (42781, 30446), {"range": 12, "pause": 4000})],
+    13042: [("kill", (30409,), {})],
+    13059: [("use", (42928,), {"at": ("o", 192560), "mob": 30475, "wait": 150})],
+    13121: [("click", ("o", 192861), {"gossip": "1", "wait": 75})],
+    13133: [("special", None, {"minutes": 25})],
+    13143: [("apply", (43315, 30894), {"hp": 35, "range": 15, "pause": 3500, "skip": 30, "one": 1}),
+            ("use", (), {"at": ("n", 31049), "wait": 6})],
+    13145: [("control", (), {"enter": "object", "unit": (193424, 30895), "near": ("n", 31065, 31068, 31064, 31066), "from": ("o", 193424),
+                             "range": 8, "each": 1, "minutes": 25})],
+    13147: [("control", (30922, 31320), {"enter": "object", "unit": (193424, 30895), "from": ("o", 193424), "spells": 58283, "range": 22,
+                                         "min": 9, "skip": 45, "minutes": 25})],
+    13169: [("control", (30952,), {"enter": "object", "unit": (193058, 31110), "from": ("o", 193058), "spells": 58562, "range": 30,
+                                   "pause": 4500, "skip": 45, "minutes": 25})],
+    13220: [("get", (43568, 1), {}), ("get", (43567, 1), {}), ("use", (43564,), {"at": ("o", 193090), "wait": 35})],
+    13364: [("get", (44784, 1), {}), ("use", (44784,), {"at": ("n", 32239), "wait": 2}), ("click", ("n", 32239), {"gossip": "1", "wait": 240})],
+    13403: [("get", (44784, 1), {}), ("use", (44784,), {"at": ("n", 32239), "wait": 2}), ("click", ("n", 32239), {"gossip": "1", "wait": 240})],
+    13549: [("special", None, {"minutes": 25})],
     12896: [("click", ("o", 191778), {"mob": 29851, "wait": 60})],
     12897: [("click", ("o", 191779), {"mob": 29851, "wait": 60})],
     611: [("use", (4027,), {"at": ("o", 2576), "mob": 2624, "dive": (0, -12130, 954, 4.9)})],
@@ -192,6 +358,7 @@ GOSSIP_TEXT = ("local o = {GetGossipOptions()} for i = 1, #o, 2 do if strfind(st
                "SelectGossipOption((i + 1) / 2) end end")
 # Quests that end at someone who only appears during the quest
 APPEARING = {12872: ("n", 29579, (571, 7989, -821, 968.3)), 12928: ("n", 29579, (571, 7989, -821, 968.3)),
+             12855: ("n", 29579, (571, 7314, -1612, 944.6)), 12910: ("n", 29579, (571, 7314, -1612, 944.6)),
              12896: ("n", 29799, (571, 7681, 1523, 850)), 12897: ("n", 29795, (571, 7585, 1483, 850))}
 GUNSHIP = (12896, 12897)
 # Quests that end inside Voltarus, the bot has to leave it before it can turn them in
@@ -199,9 +366,17 @@ VOLTARUS = (12661, 12669, 12676, 12677, 12713)
 # Quests that SpecialQuest takes and turns in while it does another one: {quest: that other quest}
 WITHIN = {12663: 12661, 12664: 12661, 12673: 12669, 12686: 12677, 12690: 12676, 12710: 12676}
 # Quests whose giver only players on the quest line see: {quest: giver}
-PHASED_GIVERS = {12137: 26924, 12896: 29804, 12897: 29804}
+PHASED_GIVERS = {12137: 26924, 12668: 28030, 12674: 28030, 12823: 29432, 12893: 29804, 12896: 29804, 12897: 29804, 12967: 30099}
+# Quests that end at their phased giver too
+PHASED_ENDERS = (12668, 12674, 12823, 12893, 12967)
+# Quests turned in to someone called with an item: {quest: item}
+CALLED = {12855: 40971, 12910: 40971}
+# Givers both factions use although most of their quests are for one of them
+NEUTRAL = {("n", 21782), ("n", 26260)}
 # Vendors standing in an instance entrance or another place full of elites
 UNREACHABLE_VENDORS = {2682, 2683}
+# Quests that need a player at the controls, taking them only ends in abandoning them
+BY_HAND = {7631, 8536, 8606, 10566, 10838, 11421, 11494, 11984, 12457, 12887, 12892, 13091, 13144, 13232, 13236, 13361, 13373, 13395, 13400}
 DATADB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datadb")
 
 
@@ -386,7 +561,7 @@ class Builder:
                 if a != h:
                     for o in owners:
                         votes[o][0 if a else 1] += 1
-        self.side = {k: ("A" if a > h else "H") for k, (a, h) in votes.items() if a != h}
+        self.side = {k: ("A" if a > h else "H") for k, (a, h) in votes.items() if a != h and k not in NEUTRAL}
         templates = collections.defaultdict(lambda: [0, 0])
         for (k, i), side in self.side.items():
             if k == "n" and i in self.npc:
@@ -745,16 +920,30 @@ class Builder:
             return self.hotspots(kind, [e for e in entries if self.spawn[kind].get(e)], start)[:limit]
         return sorted((p for e in entries for p in self.phased[kind].get(e, ())), key=lambda p: dist(start, p))[:limit]
 
+    def marks(self, q, *objectives):
+        """The map markers of a quest, at the height of what stands closest to them."""
+        out = []
+        for i in objectives:
+            for m, x, y, _ in self.marker_points[q, i]:
+                near = min((math.hypot(p[1] - x, p[2] - y), p[3]) for ps in list(self.phased["n"].values()) + list(self.phased["o"].values())
+                           for p in ps if p[0] == m and abs(p[1] - x) < 60 and abs(p[2] - y) < 60)
+                out.append((m, x, y, near[1]))
+        return out
+
     def place(self, at, start):
         if at == "forge":
             return min((p for e, r in self.go.items() if r["type"] == 8 and r["Data0"] == 3
                         for p in self.spawn["o"].get(e, ())), key=lambda p: dist(start, p))
+        if at == "giver":
+            return start
+        if at[0] == "mark":
+            return self.marks(at[3], at[1])[at[2]]
         if at[0] not in ("n", "o"):
             return at
         near = (start[0],) + tuple(at[2:]) if len(at) > 2 else start
         return min(self.phased[at[0]][at[1]], key=lambda p: dist(near, p))
 
-    def step_list(self, q, start):
+    def step_list(self, q, start, faction):
         """Builds the entry of STEPS for a quest."""
         need, r = self.needs(q), self.quests[q]
         amount = {r["RequiredItemId%d" % i]: r["RequiredItemCount%d" % i] for i in range(1, 7)}
@@ -792,8 +981,12 @@ class Builder:
             goal = need
             if "goal" in o:
                 goal = "HasQuest(%d) && GetItemCount(%d) < %d" % (q, o["goal"], amount[o["goal"]])
+            if "obj" in o:
+                goal = "HasQuest(%d) && !IsObjectiveComplete(%d, %d)" % (q, o["obj"], q)
             if "unless" in o:
                 goal += " && !HasItem(%d)" % o["unless"]
+            if "key" in o:
+                goal += " && HasItem(%d)" % o["key"]
             elite |= any(((self.npc.get(e) or {}).get("rank") or 0) in (1, 2, 3) for e in [o.get("mob")] +
                          (list(main) if kind in ("fight", "hunt", "kill") else []))
             if kind == "special":
@@ -801,6 +994,40 @@ class Builder:
                           **({"MaxMinutes": o["minutes"]} if "minutes" in o else {}))
                 elite |= "elite" in o
                 seen.append(start)
+            elif kind in ("apply", "control", "bomb"):
+                item, mobs = (main[0], main[1:]) if kind == "apply" else (o.get("item"), main)
+                near = o.get("near", ("n",) + tuple(mobs))
+                if near[0] == "at":
+                    points = list(near[1:])
+                elif near[0] == "mark":
+                    points = self.marks(q, *near[1:])
+                else:
+                    points = self.places(near[0], near[1:], start, 12)
+                if not points:
+                    raise Skip("target is scripted or summoned")
+                seen.append(points[0])
+                numbers = {"range": "Range", "min": "MinRange", "hp": "MobHpPercentLeft", "pause": "WaitTime", "obj": "Objective",
+                           "minutes": "MaxMinutes", "skip": "SkipSeconds", "gossip": "GossipOption", "spells": "Spells",
+                           "unit": "Units", "enter": "Enter", "guard": "Guards", "reach": "EnterRange", "one": "NumOfTimes"}
+                attrs = {name: o[k] for k, name in numbers.items() if k in o and k not in ("spells", "unit", "enter", "guard")}
+                for k in ("spells", "unit", "enter", "guard"):
+                    if k in o:
+                        attrs[numbers[k]] = ",".join(map(str, o[k] if isinstance(o[k], tuple) else (o[k],)))
+                for k, name in (("home", "Destination"), ("from", "Start")):
+                    if k in o:
+                        p = self.place(o[k] + (q,) if o[k][0] == "mark" else o[k], start)
+                        attrs[name] = "%s,%s,%s" % tuple(fmt(v) for v in p[1:4])
+                for flag in ("dead", "ground", "board", "each"):
+                    if flag in o:
+                        attrs[flag.capitalize()] = "True"
+                if item:
+                    attrs["ItemId"] = item
+                if mobs:
+                    attrs["Mobs"] = ",".join(map(str, mobs))
+                have = " && HasItem(%d)" % item if item and "guard" not in o and kind != "bomb" else ""
+                self.step(ET.SubElement(loop, "If", Condition=goal + have), "SpecialQuest", QuestId=q, Mode=kind.capitalize(),
+                          Spots=";".join("%s,%s,%s" % tuple(fmt(v) for v in p[1:4]) for p in points), **attrs)
+                elite |= any(((self.npc.get(e) or {}).get("rank") or 0) in (1, 2, 3) for e in mobs) and kind == "apply"
             elif kind == "trade":
                 item, count, m, box = main
                 anchor = min((p for k, e in self.sources[item] for p in self.spawn[k].get(e, ()) if p[0] == m), key=lambda p: p[1:])
@@ -824,6 +1051,14 @@ class Builder:
                 guard, p = self.collect_things("%s && GetItemCount(%d) < %d" % (goal, item, count), item, sources, start, count)
                 loop.append(guard)
                 seen.append(p)
+            elif kind == "buy":
+                v, p = min(((v, p) for v in self.vendors[main] if v not in UNREACHABLE_VENDORS and
+                            self.side.get(("n", v), faction) == faction for p in self.spawn["n"].get(v, ())), key=lambda x: dist(start, x[1]))
+                count = amount.get(main, 1)
+                part = ET.SubElement(loop, "If", Condition="%s && GetItemCount(%d) < %d" % (goal, main, count))
+                self.step(part, "InteractWith", QuestId=q, MobId=v, ObjectType="Npc", BuyItemId=main, BuyItemCount=count, NumOfTimes=1,
+                          Range=4, WaitTime=2000, **spot(p))
+                seen.append(p)
             elif kind == "open":
                 box = ET.SubElement(loop, "If", Condition="%s && HasItem(%d)" % (goal, main))
                 self.lua(box, "UseItemByName(%d)" % main, 2000)
@@ -835,7 +1070,7 @@ class Builder:
                 part = ET.SubElement(loop, "If", Condition=goal + (" && (%s)" % have if own else ""))
                 back = None
                 if "at" in o:
-                    p = self.place(o["at"], start)
+                    p = self.place(o["at"] + (q,) if o["at"][0] == "mark" else o["at"], start)
                     seen.append(p)
                     if "dive" in o:
                         back = dive(part, o, p)
@@ -877,7 +1112,7 @@ class Builder:
             elif kind == "click":
                 side, entries = main[0], main[1:]
                 near = o.get("near", main)
-                points = self.places(near[0], near[1:], start)
+                points = list(near[1:]) if near[0] == "at" else self.places(near[0], near[1:], start, o.get("limit", 8))
                 if not points:
                     raise Skip("target is scripted or summoned")
                 seen.append(points[0])
@@ -905,8 +1140,10 @@ class Builder:
                         elif side == "o":
                             self.lua(part, LOOT_ALL, 1000)
                     if "then" in o:
+                        if "pause" in o:
+                            self.step(part, "WaitTimer", WaitTime=1000 * o["pause"])
                         self.step(part, "UseItemOn", QuestId=q, ItemId=o["then"][0], ObjectType="Npc", MobState="Alive", NumOfTimes=1,
-                                  Range=20, CollectionDistance=40, IgnoreCombat="True", WaitTime=2000, **numbered("MobId", o["then"][1:]))
+                                  Range=o.get("reach", 20), CollectionDistance=40, IgnoreCombat="True", WaitTime=2000, **numbered("MobId", o["then"][1:]))
                     after(part, o, 2)
                     if back:
                         self.step(part, "MyCTM", **spot(back))
@@ -921,9 +1158,14 @@ class Builder:
                 for p in points:
                     ET.SubElement(collect, "Hotspot", spot(p))
             elif kind == "kill":
-                points = self.places("n", [e for e in main if self.spawn["n"].get(e)], start, 1)
+                points = self.places("n", main, start, 1)
                 seen.append(points[0])
-                self.step(loop, "KillUntilComplete", QuestId=q, **numbered("MobId", main), **spot(points[0]))
+                if "obj" in o:
+                    points = self.places("n", main, start)
+                    self.step(ET.SubElement(loop, "If", Condition=goal), "SpecialQuest", QuestId=q, Mode="Hunt", Objective=o["obj"], MaxMinutes=25,
+                              Mobs=",".join(map(str, main)), Spots=";".join("%s,%s,%s" % tuple(fmt(v) for v in p[1:4]) for p in points))
+                else:
+                    self.step(loop, "KillUntilComplete", QuestId=q, **numbered("MobId", main), **spot(points[0]))
             elif kind == "wear":
                 p = self.place(o["at"], start)
                 seen.append(p)
@@ -936,7 +1178,7 @@ class Builder:
                 self.step(part, "WaitTimer", WaitTime=o["wait"] * 1000)
                 self.lua(part, "if CopilotBuddyHead then EquipItemByName(CopilotBuddyHead) end", 1000)
             elif kind == "wait":
-                p = self.place(o["at"], start) if "at" in o else start
+                p = start if "at" not in o else self.place(o["at"] + (q,) if o["at"][0] == "mark" else o["at"], start)
                 seen.append(p)
                 ET.SubElement(loop, "RunTo", spot(p))
                 for _ in range(main // 15):
@@ -951,7 +1193,7 @@ class Builder:
     def special_steps(self, q, start, faction):
         """Steps for a quest that needs more than killing and looting, or None."""
         if q in STEPS:
-            return ([],) + self.step_list(q, start)
+            return ([],) + self.step_list(q, start, faction)
         if q in ITEM_ON:
             return ([],) + self.item_on_steps(q, start) + (False,)
         if q in RIFT_SPAWNS:
@@ -1098,7 +1340,7 @@ class Builder:
             return "seasonal event"
         if (r.get("SpecialFlags") or 0) & 17 or r["Flags"] & 0x9000:
             return "repeatable, daily or weekly"
-        for rel in ([self.starters] if q not in PHASED_GIVERS else []) + ([self.enders] if q not in APPEARING else []):
+        for rel in ([self.starters] if q not in PHASED_GIVERS else []) + ([self.enders] if q not in APPEARING and q not in PHASED_ENDERS else []):
             if not any(k == "i" or self.spawn[k].get(i) for k, i in rel[q]):
                 if any(k != "i" and i in self.instanced[k] for k, i in rel[q]):
                     return "npc inside an instance"
@@ -1112,7 +1354,7 @@ class Builder:
         giver = self.pick_owner(self.starters[q], faction)
         if q in PHASED_GIVERS:
             giver = "n", PHASED_GIVERS[q], self.phased["n"][PHASED_GIVERS[q]][0]
-        ender = APPEARING.get(q) or self.pick_owner(self.enders[q], faction, giver[2] if giver else None)
+        ender = giver if q in PHASED_ENDERS else APPEARING.get(q) or self.pick_owner(self.enders[q], faction, giver[2] if giver else None)
         if not ender:
             raise Skip("quest ender belongs to the other faction or is not spawned")
         if giver and q not in PHASED_GIVERS and dist(giver[2], ender[2]) > 1:
@@ -1139,13 +1381,18 @@ class Builder:
             ET.SubElement(have, "PickUp", QuestName=name, QuestId=ident, GiverName=self.name("i", item),
                           GiverId=str(item), GiverType="Item")
             nodes.append(have)
-        over, steps, oregion, elite = giver and self.special_steps(q, start, faction) or self.objectives(q, start)
+        over, steps, oregion, elite = (giver or q in STEPS) and self.special_steps(q, start, faction) or self.objectives(q, start)
         nodes += steps
         if q in GUNSHIP + VOLTARUS:
             aboard = ET.Element("If", Condition="HasQuest(%d) && IsQuestCompleted(%d)" % (q, q))
             self.step(aboard, "SpecialQuest", QuestId=q)
             nodes.append(aboard)
         k, i, end = ender
+        if q in CALLED:
+            call = ET.Element("If", Condition="HasQuest(%d) && IsQuestCompleted(%d) && HasItem(%d)" % (q, q, CALLED[q]))
+            ET.SubElement(call, "RunTo", X=fmt(end[1]), Y=fmt(end[2]), Z=fmt(end[3]))
+            self.lua(call, "UseItemByName(%d)" % CALLED[q], 4000)
+            nodes.append(call)
         attrs = {"QuestName": name, "QuestId": ident, "TurnInName": self.name(k, i), "TurnInId": str(i)}
         if k == "o":
             attrs["TurnInType"] = "Object"
@@ -1264,6 +1511,8 @@ class Builder:
                 if known and q not in steps and self.has_objectives(r):
                     known = False
                 scripted = False
+                if known and q in STEPS and not pick[q]:
+                    known = False
                 if known and pick[q]:
                     giver = self.map_of(self.starters[q], pick[q])
                     if giver and self.special_steps(q, giver, faction):
@@ -1339,7 +1588,7 @@ class Builder:
                     a["Generated"] = 1
                 elif self.items_without_source(q, start):
                     a["NoSource"] = self.items_without_source(q, start)
-                if scripted:
+                if scripted or q in BY_HAND:
                     a["Scripted"] = 1
                 if q in WITHIN:
                     a["Within"] = WITHIN[q]
