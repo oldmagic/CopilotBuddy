@@ -22,6 +22,7 @@ using Styx.CommonBot;
 using Styx.Helpers;
 using Styx.Logic.BehaviorTree;
 using Styx.Logic.Profiles;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 
 using WpfFontFamily = System.Windows.Media.FontFamily;
@@ -256,6 +257,8 @@ namespace CopilotBuddy.UI
                             {
                                 cmbBotSelector.Items.Add(bot.Key);
                             }
+
+                            FillSpecializations();
 
                             // Restore last selected bot (HB 4.3.4 pattern)
                             if (cmbBotSelector.Items.Count > 0)
@@ -674,6 +677,7 @@ namespace CopilotBuddy.UI
             btnStart.IsEnabled = enabled;
             btnSettings.IsEnabled = enabled;
             cmbBotSelector.IsEnabled = enabled;
+            cmbSpecialization.IsEnabled = enabled;
             btnBotConfig.IsEnabled = enabled;
             btnClassConfig.IsEnabled = enabled;
             btnDevTools.IsEnabled = enabled;
@@ -956,7 +960,29 @@ namespace CopilotBuddy.UI
                 
                 // Update selected bot index (no immediate save - HB 4.3.4 pattern)
                 CharacterSettings.Instance.SelectedBotIndex = cmbBotSelector.SelectedIndex;
+
+                cmbSpecialization.Visibility = bot is Bots.Quest.QuestBot ? Visibility.Visible : Visibility.Hidden;
             }
+        }
+
+        private void FillSpecializations()
+        {
+            if (StyxWoW.Me == null || CharacterSettings.Instance == null) return;
+
+            cmbSpecialization.Items.Clear();
+            cmbSpecialization.Items.Add(Styx.Localization.Globalization.SpecializationNone);
+            foreach (TalentBuild build in TalentBuilds.ForClass(StyxWoW.Me.Class))
+                cmbSpecialization.Items.Add(build);
+
+            int selected = CharacterSettings.Instance.Specialization;
+            cmbSpecialization.SelectedIndex = selected > 0 && selected < cmbSpecialization.Items.Count ? selected : 0;
+        }
+
+        private void cmbSpecialization_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            int tab = (cmbSpecialization.SelectedItem as TalentBuild)?.Tab ?? 0;
+            if (cmbSpecialization.SelectedIndex >= 0 && tab != CharacterSettings.Instance.Specialization)
+                SpecializationManager.Select(tab);
         }
 
         private void btnLoadProfile_Click(object sender, RoutedEventArgs e)

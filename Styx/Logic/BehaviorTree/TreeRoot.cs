@@ -134,6 +134,7 @@ namespace Styx.Logic.BehaviorTree
 			Logging.WriteDebug("Setting CVars: autoSelfCast=1, autoLootDefault=1");
 			Lua.DoString("SetCVar('autoSelfCast', 1)");
 			Lua.DoString("SetCVar('autoLootDefault', 1)");
+			RaiseBackgroundFrameLimit();
 
 			BotPoi.Clear();
 			SpellManager.Initialize();
@@ -142,6 +143,21 @@ namespace Styx.Logic.BehaviorTree
 				throw new HonorbuddyUnableToStartException("Unable to start. No Combat Routine loaded.");
 			}
 		}
+
+		/// <summary>
+		/// Every call into the game waits for a frame. WoW draws 30 frames a second when its window is not in
+		/// front, a tick then takes half a second and the character moves in jerks.
+		/// </summary>
+		private static void RaiseBackgroundFrameLimit()
+		{
+			int limit = Lua.GetReturnVal<int>(
+				"local limit = tonumber(GetCVar('maxFPSBk')) or 0 " +
+				$"if limit > 0 and limit < {BackgroundFrameLimit} then SetCVar('maxFPSBk', {BackgroundFrameLimit}) end return limit", 0);
+			if (limit > 0 && limit < BackgroundFrameLimit)
+				Logging.Write("Raised the background frame limit of WoW (maxFPSBk) from {0} to {1}, the bot needs the frames.", limit, BackgroundFrameLimit);
+		}
+
+		private const int BackgroundFrameLimit = 120;
 
 		// ARCH-03: Track fall state
 		private static bool _wasFalling;

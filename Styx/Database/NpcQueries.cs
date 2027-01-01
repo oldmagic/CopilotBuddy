@@ -37,6 +37,11 @@ namespace Styx.Database
 
         #endregion
 
+        // Hidden NPCs of the tournament realms, which share the places of real vendors and trainers.
+        private const string IsRealNpc =
+            "name NOT LIKE '[DND]%' AND name NOT IN ('Druid Trainer', 'Hunter Trainer', 'Mage Trainer', 'Paladin Trainer', " +
+            "'Priest Trainer', 'Rogue Trainer', 'Shaman Trainer', 'Warlock Trainer', 'Warrior Trainer')";
+
         #region Initialization
 
         private static void EnsureInitialized()
@@ -56,10 +61,10 @@ namespace Styx.Database
                 "SELECT * FROM npcs WHERE entry = @ENTRY LIMIT 1");
 
             _getNearestTrainerCmd = Connection.CreateCommand(
-                "SELECT * FROM npcs WHERE map = @MAP_ID AND trainer_class = @TRAINER_CLASS AND level >= @LEVEL ORDER BY VECTORDISTANCE(x,y,z,@X,@Y,@Z) ASC");
+                "SELECT * FROM npcs WHERE map = @MAP_ID AND trainer_class = @TRAINER_CLASS AND level >= @LEVEL AND " + IsRealNpc + " ORDER BY VECTORDISTANCE(x,y,z,@X,@Y,@Z) ASC");
 
             _getNearestNpcCmd = Connection.CreateCommand(
-                "SELECT * FROM npcs WHERE map = @MAP_ID AND flag & @FLAG ORDER BY VECTORDISTANCE(x,y,z,@X,@Y,@Z) ASC LIMIT 25");
+                "SELECT * FROM npcs WHERE map = @MAP_ID AND flag & @FLAG AND " + IsRealNpc + " ORDER BY VECTORDISTANCE(x,y,z,@X,@Y,@Z) ASC LIMIT 25");
         }
 
         #endregion

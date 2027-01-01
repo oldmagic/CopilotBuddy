@@ -7,6 +7,7 @@ using Styx.Combat.CombatRoutine;
 using Styx.Database;
 using Styx.Helpers;
 using Styx.Logic.Pathing;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 
 namespace Styx.Logic.Profiles
@@ -137,10 +138,14 @@ namespace Styx.Logic.Profiles
                     }
                 }
 
+                if (type == Vendor.VendorType.Train)
+                    source = source?.Where(v => v.TrainClass == StyxWoW.Me.Class).ToList();
+
                 if (source == null || source.Count == 0)
                 {
                     // Only fall back to Data.bin if FindVendorsAutomatically is enabled
-                    if (Styx.Helpers.CharacterSettings.Instance.FindVendorsAutomatically)
+                    if (Styx.Helpers.CharacterSettings.Instance.FindVendorsAutomatically ||
+                        type == Vendor.VendorType.Train && SpecializationManager.IsActive)
                     {
                         try
                         {
@@ -168,12 +173,10 @@ namespace Styx.Logic.Profiles
                 }
 
                 WoWPoint location = ObjectManager.Me.Location;
-                WoWClass playerClass = StyxWoW.Me.Class;
 
                 if (type == Vendor.VendorType.Train)
                 {
                     var vendor = source
-                        .Where(v => v.TrainClass == playerClass)
                         .OrderBy(v => location.Distance(v.Location))
                         .FirstOrDefault();
                     return vendor;

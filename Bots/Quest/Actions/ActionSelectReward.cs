@@ -6,6 +6,7 @@
 using Styx.Helpers;
 using Styx.Logic.Inventory;
 using Styx.Logic.Inventory.Frames.Quest;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 using Styx.WoWInternals.WoWObjects;
 using TreeSharp;
@@ -17,25 +18,26 @@ namespace Bots.Quest.Actions;
 /// <summary>
 /// HB 4.3.4 ActionSelectReward — direct port.
 /// First pass: WeightSetEx.EvaluateItem(itemInfo, new ItemStats(itemLink)) on equippable items.
+/// With a chosen specialization only items that fit it and beat the worn gear count.
 /// Second pass: vendor sell-price fallback.
 /// </summary>
 public class ActionSelectReward : Action
 {
-    private readonly WeightSetEx _weightSet = WeightSetEx.CurrentWeightSet;
-
     protected override RunStatus Run(object context)
     {
         Styx.Logic.Questing.Quest currentShownQuest = QuestManager.QuestFrame.CurrentShownQuest;
         float bestScore = float.MinValue;
         int bestIndex = -1;
         string bestName = "";
+        WeightSetEx weightSet = WeightSetEx.CurrentWeightSet;
+        bool useSpecialization = SpecializationManager.IsActive;
 
         if (currentShownQuest != null)
         {
             Styx.WoWInternals.WoWCache.WoWCache.QuestCacheEntry internalInfo = currentShownQuest.InternalInfo;
 
             // First pass: stat-weight evaluation via WeightSetEx (HB 4.3.4 pattern)
-            for (int i = 0; i < internalInfo.RewardChoiceItem.Length; i++)
+            for (int i = 0; weightSet != null && i < internalInfo.RewardChoiceItem.Length; i++)
             {
                 int itemId = internalInfo.RewardChoiceItem[i];
                 int itemCount = internalInfo.RewardChoiceItemCount[i];
@@ -52,7 +54,13 @@ public class ActionSelectReward : Action
                     continue;
 
                 ItemStats itemStats = new ItemStats(itemLink);
-                float score = _weightSet.EvaluateItem(itemInfo, itemStats);
+                float score = weightSet.EvaluateItem(itemInfo, itemStats);
+                if (useSpecialization)
+                {
+                    score = SpecializationGear.GetUpgrade(weightSet, itemInfo, score);
+                    if (score <= 0f)
+                        continue;
+                }
                 if (score > bestScore)
                 {
                     bestScore = score;

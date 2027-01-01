@@ -21,6 +21,7 @@ using Styx.Logic.Pathing;
 using Styx.Logic.POI;
 using Styx.Logic.Profiles;
 using Styx.Logic.Profiles.Quest;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 using Styx.WoWInternals.World;
 using Styx.WoWInternals.WoWObjects;
@@ -43,13 +44,14 @@ public class QuestBot : BotBase
 
     public static Composite CreateRoot()
     {
-            return (Composite)new PrioritySelector(new Composite[7]
+            return (Composite)new PrioritySelector(new Composite[8]
         {
             (Composite)LevelBot.CreateDeathBehavior(),
             LevelBot.CreateCombatBehavior(),
             LevelBot.CreateLootBehavior(),
             QuestBot.CreateTargetingBehavior(),
             (Composite)LevelBot.CreateVendorBehavior(),
+            CreateMoveIntoSightBehavior(),
             (Composite)CreateQuestOrderBehavior(),
             (Composite)LevelBot.CreateRoamBehavior()
         });
@@ -97,6 +99,7 @@ public class QuestBot : BotBase
         if (StyxSettings.Instance.ProfileDebuggingMode && !CheckQuestBehaviors(ProfileManager.CurrentOuterProfile))
             throw new HonorbuddyUnableToStartException("Could not construct all quest behaviors.");
         ProfileBatchManager.Reset();
+        SpecializationManager.Start();
     }
 
     private static bool CheckQuestBehaviors(Profile profile)
@@ -159,7 +162,11 @@ public class QuestBot : BotBase
 
     private float GetPathPrecision() => MathEx.Clamp(StyxWoW.Me.MovementInfo.CurrentSpeed * 0.15f, 1.5f, 10f);
 
-    public override void Pulse() => Navigator.PathPrecision = this.GetPathPrecision();
+    public override void Pulse()
+    {
+        Navigator.PathPrecision = this.GetPathPrecision();
+        SpecializationManager.Pulse();
+    }
 
     private static Composite CreateTargetingBehavior()
     {
@@ -200,6 +207,25 @@ public class QuestBot : BotBase
                     new ActionSetTarget(),
                     new Wait(5, hasTarget, new ActionSetPoi(buildKillPoi))
                 })))));
+    }
+
+    // The quest order takes the POI back from a target that is out of sight.
+    private static Composite CreateMoveIntoSightBehavior()
+    {
+        return new DecoratorIsPoiType(PoiType.Kill,
+            new PrioritySelector(
+                new Decorator(
+                    context => Blacklist.Contains(BotPoi.Current.Guid),
+                    new ActionClearPoi("Target is blacklisted")),
+                new Decorator(
+                    context => IsOutOfSight(Targeting.Instance.FirstUnit),
+                    new ActionMoveToTarget())));
+    }
+
+    private static bool IsOutOfSight(WoWUnit unit)
+    {
+        return unit != null && unit.Guid == BotPoi.Current.Guid &&
+               unit.Distance <= Targeting.PullDistance && !unit.InLineOfSpellSight;
     }
 
     private static PrioritySelector CreateQuestOrderBehavior()

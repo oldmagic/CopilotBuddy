@@ -3,6 +3,7 @@
 
 using Styx.Combat.CombatRoutine;
 using Styx.Helpers;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 using Styx.WoWInternals.WoWObjects;
 using System;
@@ -103,6 +104,10 @@ public class WeightSetEx : IDisposable
     WeightSetEx._cachedWeightSet = (WeightSetEx) null;
   }
 
+  public static void ClearCurrentWeightSet() => WeightSetEx._cachedWeightSet = (WeightSetEx) null;
+
+  private static void OnTalentPointsChanged(object sender, LuaEventArgs e) => WeightSetEx.ClearCurrentWeightSet();
+
   public static WeightSetEx CurrentWeightSet
   {
     get
@@ -113,16 +118,10 @@ public class WeightSetEx : IDisposable
         return WeightSetEx._cachedWeightSet;
 
       WoWClass playerClass = StyxWoW.Me.Class;
-      // HB 3.3.5a requires groupIndex parameter for GetTalentTabInfo to return correct pointsSpent
-      // Without it, the function returns 0 for all tabs, defaulting to spec=1 (Balance for Druid)
-      int groupIndex = Lua.GetReturnVal<int>("return GetActiveTalentGroup()", 0U);
-      List<int> talentPoints = new List<int>((IEnumerable<int>) new int[3]
-      {
-        Lua.GetReturnVal<int>($"return GetTalentTabInfo(1, false, false, {groupIndex})", 4U),
-        Lua.GetReturnVal<int>($"return GetTalentTabInfo(2, false, false, {groupIndex})", 4U),
-        Lua.GetReturnVal<int>($"return GetTalentTabInfo(3, false, false, {groupIndex})", 4U)
-      });
-      int specIndex = talentPoints.IndexOf(talentPoints.Max()) + 1;
+      // GetTalentTabInfo has the spent points at another place than in HB 4.3.4, so the ranks are counted.
+      int specIndex = TalentState.Read()?.MainTab ?? 0;
+      if (specIndex == 0)
+        specIndex = SpecializationManager.Selected?.Tab ?? 1;
 
       // Find weight set matching class and spec
       WeightSetEx._cachedWeightSet = WeightSetEx._loadedWeightSets.FirstOrDefault<WeightSetEx>(
@@ -315,6 +314,7 @@ public class WeightSetEx : IDisposable
 
   private static void LoadWeightSets()
   {
+    Lua.Events.AttachEvent("CHARACTER_POINTS_CHANGED", new LuaEventHandlerDelegate(WeightSetEx.OnTalentPointsChanged));
     string str1 = Path.Combine(Logging.ApplicationPath, "Data");
     string str2 = Path.Combine(str1, "Weight Sets");
     if (Directory.Exists(str1) && Directory.Exists(str2))

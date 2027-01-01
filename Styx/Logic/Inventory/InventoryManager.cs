@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Styx.Helpers;
 using Styx.Logic.Profiles;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 using Styx.WoWInternals.WoWObjects;
 using Styx.Combat.CombatRoutine;
@@ -83,7 +84,7 @@ namespace Styx.Logic.Inventory
                 case InventoryType.TwoHandWeapon:
                 {
                     list.Add(InventorySlot.MainHandSlot);
-                    bool flag = StyxWoW.Me.Class == WoWClass.Warrior && Lua.GetReturnVal<int>("return GetTalentInfo(2,20)", 4U) > 0;
+                    bool flag = SpecializationGear.HasTitansGrip;
                     WoWItem mainHand = StyxWoW.Me.Inventory.Equipped.MainHand;
                     if (flag && mainHand != null && mainHand.ItemInfo.InventoryType == InventoryType.TwoHandWeapon)
                     {

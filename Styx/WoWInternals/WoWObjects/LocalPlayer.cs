@@ -394,6 +394,9 @@ namespace Styx.WoWInternals.WoWObjects
             }
         }
         
+        private static bool _inVehicle;
+        private static long _nextVehicleCheck;
+
         /// <summary>
         /// Whether the player is currently in a vehicle.
         /// Vehicles were introduced in WotLK 3.3.5a. Uses Lua UnitInVehicle("player").
@@ -404,7 +407,13 @@ namespace Styx.WoWInternals.WoWObjects
             {
                 try
                 {
-                    return Lua.GetReturnVal<bool>("return UnitInVehicle('player')", 0);
+                    long now = Environment.TickCount64;
+                    if (now >= _nextVehicleCheck)
+                    {
+                        _inVehicle = Lua.GetReturnVal<bool>("return UnitInVehicle('player')", 0);
+                        _nextVehicleCheck = now + 500;
+                    }
+                    return _inVehicle;
                 }
                 catch
                 {

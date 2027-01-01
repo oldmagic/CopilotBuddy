@@ -11,6 +11,7 @@ using Styx.Logic.Inventory.Frames.Merchant;
 using Styx.Logic.Inventory.Frames.Trainer;
 using Styx.Logic.POI;
 using Styx.Logic.Profiles;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 using Styx.WoWInternals.WoWObjects;
 
@@ -89,6 +90,7 @@ namespace Styx.Logic
 		public static void TrainSkills()
 		{
 			_trainerFrame.BuyAll();
+			SpecializationManager.OnTrained();
 			NeedClassTraining = false;
 			ForceTrainer = false;
 			
