@@ -35,6 +35,7 @@ namespace Styx.Logic.Talents
 		{
 			CharacterSettings.Instance.Specialization = tab;
 			CharacterSettings.Instance.SpecializationTrainedLevel = 0;
+			CharacterSettings.Instance.SpellsLearnedOnLevelUp = false;
 			WeightSetEx.ClearCurrentWeightSet();
 			Logging.Write("[Talents] Specialization: {0}", Selected?.Name ?? "none, talents are not touched");
 			if (Selected != null)
@@ -62,7 +63,7 @@ namespace Styx.Logic.Talents
 		/// </summary>
 		public static bool NeedsTraining()
 		{
-			if (!IsActive)
+			if (!IsActive || CharacterSettings.Instance.SpellsLearnedOnLevelUp)
 				return false;
 
 			int trained = CharacterSettings.Instance.SpecializationTrainedLevel;
@@ -80,12 +81,19 @@ namespace Styx.Logic.Talents
 			return _trainerInReach;
 		}
 
-		internal static void OnTrained()
+		internal static void OnTrained(bool nothingToLearn)
 		{
 			if (Selected == null)
 				return;
 			_trainerInReach = false;
-			CharacterSettings.Instance.SpecializationTrainedLevel = StyxWoW.Me.Level;
+			int level = StyxWoW.Me.Level;
+			int trained = CharacterSettings.Instance.SpecializationTrainedLevel;
+			if (nothingToLearn && trained > 0 && level / 2 > trained / 2)
+			{
+				CharacterSettings.Instance.SpellsLearnedOnLevelUp = true;
+				Logging.Write("[Talents] The trainer has nothing new since level {0}, this server teaches spells on level up. The bot does not visit trainers anymore.", trained);
+			}
+			CharacterSettings.Instance.SpecializationTrainedLevel = level;
 			CharacterSettings.Instance.Save();
 		}
 

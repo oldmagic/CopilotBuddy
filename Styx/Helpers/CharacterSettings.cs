@@ -43,6 +43,7 @@ namespace Styx.Helpers
         private bool _skinMobs;
         private int _specialization;
         private int _specializationTrainedLevel;
+        private bool _spellsLearnedOnLevelUp;
 
         // backing fields for frame/look and tick settings
         private bool _useFreeLook;
@@ -136,6 +137,18 @@ namespace Styx.Helpers
             {
                 _specializationTrainedLevel = value;
                 OnPropertyChanged(nameof(SpecializationTrainedLevel));
+            }
+        }
+
+        [DefaultValue(false)]
+        [Setting(Explanation = "The server teaches class spells on level up, so the class trainer is not visited. Choosing a specialization resets it.")]
+        public bool SpellsLearnedOnLevelUp
+        {
+            get => _spellsLearnedOnLevelUp;
+            set
+            {
+                _spellsLearnedOnLevelUp = value;
+                OnPropertyChanged(nameof(SpellsLearnedOnLevelUp));
             }
         }
 

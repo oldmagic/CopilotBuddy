@@ -66,6 +66,14 @@ namespace Styx.Logic.Inventory.Frames.Trainer
 		}
 
 		/// <summary>
+		/// True when the trainer teaches something, but nothing that is still to learn at this level.
+		/// </summary>
+		public bool HasNothingToLearn => Lua.GetReturnVal<int>(
+			"SetTrainerServiceTypeFilter('available', 1) SetTrainerServiceTypeFilter('used', 1) " +
+			"local known = 0 for i = 1, GetNumTrainerServices() do local _, _, kind = GetTrainerServiceInfo(i) " +
+			"if kind == 'available' then return 0 elseif kind == 'used' then known = 1 end end return known", 0) == 1;
+
+		/// <summary>
 		/// Buys all available trainer services.
 		/// </summary>
 		public bool BuyAll()

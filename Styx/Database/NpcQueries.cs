@@ -42,6 +42,9 @@ namespace Styx.Database
             "name NOT LIKE '[DND]%' AND name NOT IN ('Druid Trainer', 'Hunter Trainer', 'Mage Trainer', 'Paladin Trainer', " +
             "'Priest Trainer', 'Rogue Trainer', 'Shaman Trainer', 'Warlock Trainer', 'Warrior Trainer')";
 
+        private const string IsNotPortalTrainer =
+            "entry NOT IN (2485, 2489, 2492, 4165, 5957, 5958, 16654, 16755, 19340, 20791, 27703, 27705, 29156)";
+
         #region Initialization
 
         private static void EnsureInitialized()
@@ -61,7 +64,7 @@ namespace Styx.Database
                 "SELECT * FROM npcs WHERE entry = @ENTRY LIMIT 1");
 
             _getNearestTrainerCmd = Connection.CreateCommand(
-                "SELECT * FROM npcs WHERE map = @MAP_ID AND trainer_class = @TRAINER_CLASS AND level >= @LEVEL AND " + IsRealNpc + " ORDER BY VECTORDISTANCE(x,y,z,@X,@Y,@Z) ASC");
+                "SELECT * FROM npcs WHERE map = @MAP_ID AND trainer_class = @TRAINER_CLASS AND level >= @LEVEL AND " + IsRealNpc + " AND " + IsNotPortalTrainer + " ORDER BY VECTORDISTANCE(x,y,z,@X,@Y,@Z) ASC");
 
             _getNearestNpcCmd = Connection.CreateCommand(
                 "SELECT * FROM npcs WHERE map = @MAP_ID AND flag & @FLAG AND " + IsRealNpc + " ORDER BY VECTORDISTANCE(x,y,z,@X,@Y,@Z) ASC LIMIT 25");
