@@ -20,6 +20,7 @@ using Styx.WoWInternals;
 using Styx.WoWInternals.WoWObjects;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Threading;
 using TreeSharp;
 
@@ -31,6 +32,8 @@ public class ForcedQuestTurnIn : ForcedBehavior
     private readonly Frame QuestTitleButton = new Frame("QuestTitleButton1");
     private static readonly Frame QuestFrameCompleteButton = new Frame("QuestFrameCompleteButton");
     private int completeQuestAttempts;
+    private bool _gaveUp;
+    private readonly UnreachableGiver _unreachable = new UnreachableGiver();
 
     public ForcedQuestTurnIn(uint questId, string questName, uint npcId, string npcName, WoWPoint location, QuestObjectType? turnInType = null)
     {
@@ -51,7 +54,7 @@ public class ForcedQuestTurnIn : ForcedBehavior
     {
     }
 
-    public override bool IsDone => !ObjectManager.Me.QuestLog.ContainsQuest(this.QuestId);
+    public override bool IsDone => this._gaveUp || !ObjectManager.Me.QuestLog.ContainsQuest(this.QuestId);
 
     public uint QuestId { get; private set; }
 
@@ -103,7 +106,9 @@ public class ForcedQuestTurnIn : ForcedBehavior
                 Location = this.Location,
                 QuestGiverType = this.TurnInType
             }))),
-            (Composite)new Decorator((CanRunDecoratorDelegate)(context => !(BotPoi.Current.AsObject != (WoWObject)null) ? (double)ForcedQuestTurnIn.Me.Location.DistanceSqr(BotPoi.Current.Location) > 16.0 : !BotPoi.Current.AsObject.WithinInteractRange), (Composite)new ActionMoveToPoi()),
+            (Composite)new Decorator((CanRunDecoratorDelegate)(context => !(BotPoi.Current.AsObject != (WoWObject)null) ? (double)ForcedQuestTurnIn.Me.Location.DistanceSqr(BotPoi.Current.Location) > 16.0 : !BotPoi.Current.AsObject.WithinInteractRange), (Composite)new PrioritySelector(
+                new Decorator(context => this._unreachable.IsUp(), new TreeSharp.Action(context => this.GiveUpUnreachable())),
+                new ActionMoveToPoi())),
             (Composite)new Decorator((CanRunDecoratorDelegate)(context => BotPoi.Current.AsObject != (WoWObject)null && BotPoi.Current.AsObject.WithinInteractRange), (Composite)new Sequence((ContextChangeHandler)(context => (object)BotPoi.Current.AsObject), new Composite[9]
             {
                 // 1. Stop moving
@@ -145,6 +150,13 @@ public class ForcedQuestTurnIn : ForcedBehavior
                 (Composite)new ActionClearPoi("Quest Completed #2")
             }))
         }));
+    }
+
+    private void GiveUpUnreachable()
+    {
+        Logging.Write(Color.Red, "There is no way to {0}, quest {1} (ID: {2}) is not turned in now.", BotPoi.Current.Name, this.QuestName, this.QuestId);
+        this._gaveUp = true;
+        BotPoi.Clear("Quest giver can not be reached");
     }
 
     private bool ShouldSetPoi(object context)

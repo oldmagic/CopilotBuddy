@@ -37,6 +37,8 @@ namespace Styx.Logic
         private static readonly HashSet<uint> _hordeBlacklist = new HashSet<uint> { 12617U };
         private static readonly HashSet<uint> _allianceBlacklist = new HashSet<uint> { 12636U, 18788U };
         private static WaitTimer _checkTimer = new WaitTimer(TimeSpan.FromSeconds(15.0));
+        private static WoWPoint _lastEnd;
+        private static bool _lastAnswer;
 
         /// <summary>
         /// Check if flight master is blacklisted for current faction
@@ -305,10 +307,21 @@ namespace Styx.Logic
         /// </summary>
         public static bool ShouldTakeFlightpath(WoWPoint start, WoWPoint end, float travelSpeed)
         {
-            if (!CharacterSettings.Instance.UseFlightPaths || Reason == FlightPathReason.Use || !_checkTimer.IsFinished)
+            if (!CharacterSettings.Instance.UseFlightPaths || Reason == FlightPathReason.Use)
                 return false;
 
+            // Keep the last answer between two checks, or the bot walks back and forth after every fight.
+            if (!_checkTimer.IsFinished)
+                return _lastAnswer && _lastEnd.DistanceSqr(end) < 2500f;
+
             _checkTimer.Reset();
+            _lastEnd = end;
+            _lastAnswer = IsFlightFaster(start, end, travelSpeed);
+            return _lastAnswer;
+        }
+
+        private static bool IsFlightFaster(WoWPoint start, WoWPoint end, float travelSpeed)
+        {
 
             var runPath = Navigator.GeneratePath(start, end);
             TimeSpan runPathTime = GetRunPathTime(runPath, travelSpeed);

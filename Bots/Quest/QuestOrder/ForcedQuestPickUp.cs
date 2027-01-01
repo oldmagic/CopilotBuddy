@@ -35,6 +35,7 @@ public class ForcedQuestPickUp : ForcedBehavior
     private int lastShownQuestId = -1;
     private WaitTimer _pickupTimer;
     private bool _gaveUp;
+    private readonly UnreachableGiver _unreachable = new UnreachableGiver();
     private const int MaxMisses = 5;
     private int _misses;
 
@@ -156,7 +157,9 @@ public class ForcedQuestPickUp : ForcedBehavior
                     (Composite)new WaitContinue(2, (CanRunDecoratorDelegate)(context => false), (Composite)new ActionAlwaysSucceed())
                 }))
             })),
-            (Composite)new Decorator((CanRunDecoratorDelegate)(context => !(BotPoi.Current.AsObject != (WoWObject)null) ? (double)ForcedQuestPickUp.Me.Location.DistanceSqr(BotPoi.Current.Location) > 6.25 : !BotPoi.Current.AsObject.WithinInteractRange), (Composite)new ActionMoveToPoi()),
+            (Composite)new Decorator((CanRunDecoratorDelegate)(context => !(BotPoi.Current.AsObject != (WoWObject)null) ? (double)ForcedQuestPickUp.Me.Location.DistanceSqr(BotPoi.Current.Location) > 6.25 : !BotPoi.Current.AsObject.WithinInteractRange), (Composite)new PrioritySelector(
+                new Decorator(context => this._unreachable.IsUp(), new TreeSharp.Action(context => this.GiveUpUnreachable())),
+                new ActionMoveToPoi())),
             (Composite)new Decorator((CanRunDecoratorDelegate)(context => BotPoi.Current.AsObject != (WoWObject)null && BotPoi.Current.AsObject.WithinInteractRange), (Composite)new Sequence((ContextChangeHandler)(context => (object)BotPoi.Current.AsObject), new Composite[11]
             {
                 (Composite)new ActionMoveStop(),
@@ -184,6 +187,13 @@ public class ForcedQuestPickUp : ForcedBehavior
                 (Composite)new ActionClearPoi("Quest Completed")
             }))
         }));
+    }
+
+    private void GiveUpUnreachable()
+    {
+        Logging.Write(Color.Red, "There is no way to {0}, quest {1} (ID: {2}) is not picked up now.", BotPoi.Current.Name, this.QuestName, this.QuestId);
+        this._gaveUp = true;
+        BotPoi.Clear("Quest giver can not be reached");
     }
 
     private bool ShouldSetPoi(object context)

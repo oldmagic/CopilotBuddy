@@ -73,7 +73,7 @@ namespace Styx.Logic
 		private static void OnLevelUp(BotEvents.Player.LevelUpEventArgs args)
 		{
 			// Use CharacterSettings because it's bound to the UI checkbox
-			if (!CharacterSettings.Instance.TrainNewSkills)
+			if (!CharacterSettings.Instance.TrainNewSkills || CharacterSettings.Instance.SpellsLearnedOnLevelUp)
 				return;
 
 			// In 3.3.5a, new spells available at even levels
@@ -89,8 +89,9 @@ namespace Styx.Logic
 		/// </summary>
 		public static void TrainSkills()
 		{
+			bool nothingToLearn = !_trainerFrame.IsTradeskillTrainer && _trainerFrame.HasNothingToLearn;
 			_trainerFrame.BuyAll();
-			SpecializationManager.OnTrained();
+			SpecializationManager.OnTrained(nothingToLearn);
 			NeedClassTraining = false;
 			ForceTrainer = false;
 			
