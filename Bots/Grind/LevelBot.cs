@@ -34,6 +34,7 @@ using Styx.CommonBot;
 using Styx.Logic.Pathing;
 using Styx.Logic.POI;
 using Styx.Logic.Profiles;
+using Styx.Logic.Talents;
 using Styx.WoWInternals;
 using Styx.WoWInternals.World;
 using Styx.WoWInternals.WoWObjects;
@@ -207,6 +208,10 @@ namespace Bots.Grind
                             Routine.RestBehavior,
                             Routine.PreCombatBuffBehavior,
                             new DecoratorIsPoiType(PoiType.Kill, new PrioritySelector(
+                                new Decorator(
+                                    ctx => PullWatchdog.IsStuck(),
+                                    new TreeSharp.Action(ctx => PullWatchdog.GiveUp())
+                                ),
                                 // Switch target if better one available (HB 4.3.4: two nested decorators)
                                 new Decorator(
                                     ctx => Targeting.Instance.TargetList.Count != 0,
@@ -1112,11 +1117,11 @@ namespace Bots.Grind
         private static bool NeedToTrain()
         {
             // HB 4.3.4 smethod_12
-            if (!CharacterSettings.Instance.TrainNewSkills && !Vendors.ForceTrainer)
+            if (!Vendors.ForceTrainer &&
+                !(CharacterSettings.Instance.TrainNewSkills && Vendors.NeedClassTraining) &&
+                !SpecializationManager.NeedsTraining())
                 return false;
-            if (ProfileManager.CurrentProfile?.VendorManager?.GetClosestVendor(Vendor.VendorType.Train) == null)
-                return false;
-            return Vendors.ForceTrainer || Vendors.NeedClassTraining;
+            return ProfileManager.CurrentProfile?.VendorManager?.GetClosestVendor(Vendor.VendorType.Train) != null;
         }
 
         private static bool NeedToRepair()
@@ -1453,10 +1458,14 @@ namespace Bots.Grind
                 pathDestination = meshNav.CurrentPath[meshNav.CurrentPath.Count - 1];
             }
 
+            bool inCombat = StyxWoW.Me.Combat;
             foreach (WoWObject obj in incomingUnits)
             {
                 WoWUnit unit = obj as WoWUnit;
                 if (unit == null || unit.IsPlayer)
+                    continue;
+
+                if (!inCombat && Blacklist.Contains(unit.Guid))
                     continue;
 
                 // HB 6.2.3: exclude player-owned NPCs (companions, hunter pets),

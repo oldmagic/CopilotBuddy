@@ -388,5 +388,7 @@ namespace Styx.Localization
         public static string ButtonText_SaveAndClose => ResourceManager.GetString("ButtonText_SaveAndClose", Culture);
         public static string LvlTitle => ResourceManager.GetString("LvlTitle", Culture);
         public static string LvlGroundMountFarming => ResourceManager.GetString("LvlGroundMountFarming", Culture);
+        public static string SpecializationNone => ResourceManager.GetString("SpecializationNone", Culture);
+        public static string SpecializationToolTip => ResourceManager.GetString("SpecializationToolTip", Culture);
     }
 }

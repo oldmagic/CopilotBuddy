@@ -35,6 +35,8 @@ public class ForcedQuestPickUp : ForcedBehavior
     private int lastShownQuestId = -1;
     private WaitTimer _pickupTimer;
     private bool _gaveUp;
+    private const int MaxMisses = 5;
+    private int _misses;
 
     public ForcedQuestPickUp(
         uint questId,
@@ -105,6 +107,7 @@ public class ForcedQuestPickUp : ForcedBehavior
         Logging.Write("[PickUp] {0}", (object)goalText);
         TreeRoot.GoalText = goalText;
         this._pickupTimer = null;
+        this._misses = 0;
     }
 
     private string GetGoalText()
@@ -206,7 +209,7 @@ public class ForcedQuestPickUp : ForcedBehavior
             this._pickupTimer = new WaitTimer(TimeSpan.FromSeconds(40.0));
             this._pickupTimer.Reset();
         }
-        if (this._pickupTimer.IsFinished)
+        if (this._pickupTimer.IsFinished || this._misses >= MaxMisses)
         {
             Logging.Write(Color.Red, "Failed to pickup quest {0} (ID: {1}) at {2}, skipping it.", (object)this.QuestName, (object)this.QuestId, (object)((WoWObject)context).Name);
             this._gaveUp = true;
@@ -274,9 +277,11 @@ public class ForcedQuestPickUp : ForcedBehavior
         {
             Logging.WriteDebug("[QuestPickUp] Quest \"{0}\" (id={1}) not found — gossip={2}, native={3}.",
                 this.QuestName, this.QuestId, gossipQuests.Count, nativeQuests.Count);
+            this._misses++;
             return RunStatus.Failure;
         }
 
+        this._misses = 0;
         GossipFrame.Instance.SelectAvailableQuest(questIndex);
         StyxWoW.Sleep(500);
         return RunStatus.Running;

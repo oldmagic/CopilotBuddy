@@ -55,6 +55,18 @@
             </Viewbox>
         </Button>
 
+        <!-- Specialization ComboBox (shown for the quest bot) -->
+        <ComboBox x:Name="cmbSpecialization"
+                  Visibility="Hidden"
+                  IsEditable="False"
+                  HorizontalAlignment="Right"
+                  Margin="0,89,8,0"
+                  VerticalAlignment="Top"
+                  Width="120"
+                  Height="25"
+                  ToolTip="{loc:Resx SpecializationToolTip}"
+                  SelectionChanged="cmbSpecialization_SelectionChanged"/>
+
         <!-- Enhanced Mode Checkbox -->
         <CheckBox x:Name="EnhancedMode"
                   HorizontalAlignment="Right"

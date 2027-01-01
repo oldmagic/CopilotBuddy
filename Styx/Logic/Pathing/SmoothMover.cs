@@ -20,6 +20,7 @@ namespace Styx.Logic.Pathing
         private const int TimerInterval = 15;
         private const int CallGrace = 150;
         private const int MaxCallGap = 1000;
+        private const float SlowCallGap = 200f;
         private const int MinModeLead = 2000;
         private const int MaxModeLead = 8000;
 
@@ -27,6 +28,7 @@ namespace Styx.Logic.Pathing
         private WoWMovement.MovementDirection _held;
         private bool _pressing;
         private long _lastCall;
+        private float _averageGap;
         private long _turnEnd;
         private long _arrival;
         private long _clickLead;
@@ -129,6 +131,11 @@ namespace Styx.Logic.Pathing
 
         private bool UseClicks(long sinceLast, bool facing)
         {
+            // The keys have to be let go in time, with few ticks a second the turns go too far.
+            _averageGap += 0.2f * (Math.Min(sinceLast, MaxCallGap) - _averageGap);
+            if (_averageGap > SlowCallGap)
+                return _clicking = true;
+
             bool wasClicking = _clicking;
             if (sinceLast > MaxCallGap)
             {

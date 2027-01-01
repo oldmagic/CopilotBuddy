@@ -41,6 +41,8 @@ namespace Styx.Helpers
         private int _pullDistance;
         private int _selectedBotIndex;
         private bool _skinMobs;
+        private int _specialization;
+        private int _specializationTrainedLevel;
 
         // backing fields for frame/look and tick settings
         private bool _useFreeLook;
@@ -110,6 +112,30 @@ namespace Styx.Helpers
             {
                 _selectedBotIndex = value;
                 OnPropertyChanged(nameof(SelectedBotIndex));
+            }
+        }
+
+        [DefaultValue(0)]
+        [Setting(Explanation = "The talent tree (1-3) the quest bot learns, 0 leaves the talents alone.")]
+        public int Specialization
+        {
+            get => _specialization;
+            set
+            {
+                _specialization = value;
+                OnPropertyChanged(nameof(Specialization));
+            }
+        }
+
+        [DefaultValue(0)]
+        [Setting(Explanation = "The level at the last visit to the class trainer for the chosen specialization.")]
+        public int SpecializationTrainedLevel
+        {
+            get => _specializationTrainedLevel;
+            set
+            {
+                _specializationTrainedLevel = value;
+                OnPropertyChanged(nameof(SpecializationTrainedLevel));
             }
         }
 

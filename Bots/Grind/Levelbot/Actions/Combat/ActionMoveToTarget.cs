@@ -14,6 +14,8 @@ namespace Levelbot.Actions.Combat
     public class ActionMoveToTarget : NavigationAction
     {
         private int _moveStartTime;
+        private int _lastRunTime;
+        private ulong _targetGuid;
 
         public ActionMoveToTarget()
         {
@@ -27,12 +29,15 @@ namespace Levelbot.Actions.Combat
 
         protected override RunStatus Run(object context)
         {
-            if (_moveStartTime == 0)
-                _moveStartTime = Environment.TickCount;
-
             WoWUnit target = Targeting.Instance.FirstUnit;
             if (target == null)
                 return RunStatus.Failure;
+
+            int now = Environment.TickCount;
+            if (_moveStartTime == 0 || target.Guid != _targetGuid || now - _lastRunTime > 5000)
+                _moveStartTime = now;
+            _targetGuid = target.Guid;
+            _lastRunTime = now;
 
             // Timeout check - 45 seconds trying to reach target (HB 3.3.5a value)
             if (Environment.TickCount - _moveStartTime >= 45000)

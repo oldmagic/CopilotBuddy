@@ -1192,4 +1192,10 @@
   <data name="LvlGroundMountFarming" xml:space="preserve">
     <value>Ground mount farming mode</value>
   </data>
+  <data name="SpecializationNone" xml:space="preserve">
+    <value>Choose spec</value>
+  </data>
+  <data name="SpecializationToolTip" xml:space="preserve">
+    <value>The quest bot learns the talents of this specialization and weighs gear for it. The combat routine follows the talents.</value>
+  </data>
 </root>
