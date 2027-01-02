@@ -78,6 +78,7 @@ namespace Styx
 				}
 
 				RandomJumper.Pulse();
+				WalkWatcher.Pulse();
 			}
 			catch (Exception ex)
 			{
