@@ -57,6 +57,9 @@ namespace Bots.Grind
         private static bool _lootEventsAttached;
         private static int _lootAttemptCount;
         private static int _lootFailCount;
+        private static bool _lootOpened;
+        private static ulong _lootMissGuid;
+        private static int _lootMisses;
 
         // Death tracking  
         private static int _deathCount;
@@ -95,6 +98,24 @@ namespace Bots.Grind
                 }
                 Lua.DoString("CloseLoot();");
             }
+        }
+
+        private static int LootTimeout()
+        {
+            return (StyxWoW.WoWClient?.Latency ?? 100) > 250 ? 3 : 1;
+        }
+
+        private static bool RetryLoot()
+        {
+            BotPoi poi = BotPoi.Current;
+            if (poi.Type != PoiType.Loot || !(poi.AsObject is WoWUnit unit) || !unit.CanLoot)
+                return false;
+            if (_lootMissGuid != poi.Guid)
+            {
+                _lootMissGuid = poi.Guid;
+                _lootMisses = 0;
+            }
+            return ++_lootMisses <= 3;
         }
 
         private static void OnLootEvent(object sender, LuaEventArgs e)
@@ -688,7 +709,7 @@ namespace Bots.Grind
                                     {
                                         if (++_lootFailCount >= 2)
                                         {
-                                            Logging.Write("Blacklisting lootable to avoid useless POI spam, tried looting twice but we still can't loot.");
+                                            Logging.Write("Blacklisting lootable to avoid useless POI spam, tried looting twice but we still can't loot. Free bag slots: {0}, loot window opened: {1}", StyxWoW.Me.FreeNormalBagSlots, _lootOpened);
                                             Blacklist.Add(BotPoi.Current.Guid, TimeSpan.FromMinutes(15.0));
                                             _lootFailCount = 0;
                                             BotPoi.Clear("Tried to loot more than 2 times");
@@ -748,11 +769,16 @@ namespace Bots.Grind
                                             new TreeSharp.Action(ctx => SleepForLag())
                                         )
                                     ),
-                                    new TreeSharp.Action(ctx => BotPoi.Current.AsObject.Interact(true)),
+                                    new TreeSharp.Action(ctx =>
+                                    {
+                                        _lootOpened = false;
+                                        BotPoi.Current.AsObject.Interact(true);
+                                    }),
                                     new WaitLuaEvent("LOOT_OPENED", 
-                                        () => BotPoi.Current.Type == PoiType.Loot || BotPoi.Current.Type == PoiType.Skin ? 3 : 10,
+                                        () => BotPoi.Current.Type == PoiType.Loot ? LootTimeout() : BotPoi.Current.Type == PoiType.Skin ? 3 : 10,
                                         new TreeSharp.Action(ctx =>
                                         {
+                                            _lootOpened = true;
                                             WoWObject lootObj = BotPoi.Current.AsObject;
                                             if (lootObj != null)
                                             {
@@ -764,7 +790,7 @@ namespace Bots.Grind
                                     ),
                                     // Skinning check
                                     new DecoratorContinue(
-                                        ctx => (CharacterSettings.Instance.SkinMobs || CharacterSettings.Instance.NinjaSkin) &&
+                                        ctx => _lootOpened && (CharacterSettings.Instance.SkinMobs || CharacterSettings.Instance.NinjaSkin) &&
                                                BotPoi.Current.Type == PoiType.Loot &&
                                                BotPoi.Current.AsObject is WoWUnit unit &&
                                                unit.CreatureType == WoWCreatureType.Beast &&
@@ -785,7 +811,8 @@ namespace Bots.Grind
                                     new TreeSharp.Action(ctx =>
                                     {
                                         _lastLootPoiType = BotPoi.Current.Type;
-                                        _lastLootGuid = BotPoi.Current.Guid;
+                                        // A corpse that did not open and still has loot is tried again at once
+                                        _lastLootGuid = !_lootOpened && RetryLoot() ? 0 : BotPoi.Current.Guid;
                                     }),
                                     new ActionClearPoi("Finished looting"),
                                     new TreeSharp.Action(ctx => SleepForLag())
