@@ -102,7 +102,7 @@ namespace Bots.Grind
 
         private static int LootTimeout()
         {
-            return (StyxWoW.WoWClient?.Latency ?? 100) > 250 ? 3 : 1;
+            return !(BotPoi.Current.AsObject is WoWUnit) || (StyxWoW.WoWClient?.Latency ?? 100) > 250 ? 3 : 1;
         }
 
         private static bool RetryLoot()
