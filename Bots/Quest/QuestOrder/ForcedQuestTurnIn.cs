@@ -33,6 +33,9 @@ public class ForcedQuestTurnIn : ForcedBehavior
     private static readonly Frame QuestFrameCompleteButton = new Frame("QuestFrameCompleteButton");
     private int completeQuestAttempts;
     private bool _gaveUp;
+    private const int MaxInteracts = 5;
+    private int _interacts;
+    private WaitTimer _turnInTimer;
     private readonly UnreachableGiver _unreachable = new UnreachableGiver();
 
     public ForcedQuestTurnIn(uint questId, string questName, uint npcId, string npcName, WoWPoint location, QuestObjectType? turnInType = null)
@@ -209,6 +212,19 @@ public class ForcedQuestTurnIn : ForcedBehavior
             Logging.WriteDebug("[InteractWithNpc] Not in range, returning Failure");
             return RunStatus.Failure;
         }
+        if (this._turnInTimer == null)
+        {
+            this._turnInTimer = new WaitTimer(TimeSpan.FromSeconds(60.0));
+            this._turnInTimer.Reset();
+        }
+        if (this._turnInTimer.IsFinished && this._interacts >= MaxInteracts)
+        {
+            Logging.Write(Color.Red, "Failed to turn in quest {0} (ID: {1}) at {2}, skipping it.", this.QuestName, this.QuestId, woWobject.Name);
+            this._gaveUp = true;
+            BotPoi.Clear("Quest can not be turned in");
+            return RunStatus.Failure;
+        }
+        this._interacts++;
         Logging.WriteDebug("[InteractWithNpc] Interacting...");
         woWobject.Interact();
         StyxWoW.Sleep(300);

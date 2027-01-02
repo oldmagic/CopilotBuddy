@@ -649,6 +649,8 @@ namespace Bots.Grind
             if (!_lootEventsAttached)
             {
                 Lua.Events.AttachEvent("CHAT_MSG_LOOT", OnLootEvent);
+                // Keeps the event registered, the loot window can open before the wait for it has started.
+                Lua.Events.AttachEvent("LOOT_OPENED", (sender, e) => { });
                 _lootEventsAttached = true;
             }
 

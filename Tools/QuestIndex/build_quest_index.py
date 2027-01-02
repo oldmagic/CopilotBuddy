@@ -29,6 +29,8 @@ TABLES = ("quest_template quest_template_addon creature_queststarter creature_qu
           "game_event_creature game_event_gameobject areatrigger_involvedrelation disables gameobject_template "
           "creature_template item_template creature_loot_template gameobject_loot_template reference_loot_template "
           "npc_vendor areatrigger quest_poi quest_poi_points").split()
+# Quests the database offers too early: {quest: quest that comes first}
+PREVIOUS = {3903: 18}
 # Quests whose item is made by using something: {quest: ({part: count}, item to use)}
 RECIPES = {5051: ({12722: 1}, 12722), 6022: ({15447: 7}, 15454), 11144: ({33050: 4}, 33050),
            11986: ({35737: 8}, 35739), 12026: ({35737: 8}, 35739)}
@@ -1624,7 +1626,7 @@ class Builder:
                     a["Obj"] = obj
                 if races & mask != mask:
                     a["Races"] = races & mask
-                optional = {"Classes": r.get("AllowableClasses"), "Prev": r.get("PrevQuestID"),
+                optional = {"Classes": r.get("AllowableClasses"), "Prev": PREVIOUS.get(q, r.get("PrevQuestID")),
                             "Exclusive": r.get("ExclusiveGroup"), "Breadcrumb": r.get("BreadcrumbForQuestId"),
                             "MaxLevel": r.get("MaxLevel"), "Skill": r.get("RequiredSkillID"),
                             "SkillValue": r.get("RequiredSkillPoints"), "MinRep": r.get("RequiredMinRepFaction"),

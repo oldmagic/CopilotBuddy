@@ -36,8 +36,9 @@ public class ForcedQuestPickUp : ForcedBehavior
     private WaitTimer _pickupTimer;
     private bool _gaveUp;
     private readonly UnreachableGiver _unreachable = new UnreachableGiver();
-    private const int MaxMisses = 5;
+    private const int MaxMisses = 3;
     private int _misses;
+    private bool _offered;
 
     public ForcedQuestPickUp(
         uint questId,
@@ -180,7 +181,7 @@ public class ForcedQuestPickUp : ForcedBehavior
                         (Composite)new TreeSharp.Action((ActionDelegate)(context => this.CompleteQuestBeforeAccept(context))),
                         (Composite)new TreeSharp.Action((ActionDelegate)(context => this.CloseFrames(context)))
                     })),
-                    (Composite)new TreeSharp.Action((ActionSucceedDelegate)(context => QuestFrame.Instance.AcceptQuest()))
+                    (Composite)new TreeSharp.Action((ActionDelegate)(context => this.AcceptShownQuest(context)))
                 })),
                 (Composite)new TreeSharp.Action((ActionDelegate)(context => this.ClearTarget(context))),
                 (Composite)new TreeSharp.Action((ActionDelegate)(context => this.CloseFrames(context))),
@@ -219,6 +220,9 @@ public class ForcedQuestPickUp : ForcedBehavior
             this._pickupTimer = new WaitTimer(TimeSpan.FromSeconds(40.0));
             this._pickupTimer.Reset();
         }
+        else if (!this._offered)
+            this._misses++;
+        this._offered = false;
         if (this._pickupTimer.IsFinished || this._misses >= MaxMisses)
         {
             Logging.Write(Color.Red, "Failed to pickup quest {0} (ID: {1}) at {2}, skipping it.", (object)this.QuestName, (object)this.QuestId, (object)((WoWObject)context).Name);
@@ -287,11 +291,10 @@ public class ForcedQuestPickUp : ForcedBehavior
         {
             Logging.WriteDebug("[QuestPickUp] Quest \"{0}\" (id={1}) not found — gossip={2}, native={3}.",
                 this.QuestName, this.QuestId, gossipQuests.Count, nativeQuests.Count);
-            this._misses++;
             return RunStatus.Failure;
         }
 
-        this._misses = 0;
+        this._offered = true;
         GossipFrame.Instance.SelectAvailableQuest(questIndex);
         StyxWoW.Sleep(500);
         return RunStatus.Running;
@@ -343,6 +346,23 @@ public class ForcedQuestPickUp : ForcedBehavior
             return RunStatus.Running;
         }
         this.lastShownQuestId = -1;
+        return RunStatus.Success;
+    }
+
+    private RunStatus AcceptShownQuest(object context)
+    {
+        if (!QuestFrame.Instance.IsVisible)
+            return RunStatus.Success;
+        uint shownId = QuestFrame.Instance.CurrentShownQuestId;
+        if (shownId != 0 && shownId != this.QuestId)
+        {
+            Logging.WriteDebug("[QuestPickUp] The quest giver shows quest {0} instead of \"{1}\" (id={2}).", shownId, this.QuestName, this.QuestId);
+            this._offered = false;
+            return RunStatus.Failure;
+        }
+        this._misses = 0;
+        this._offered = true;
+        QuestFrame.Instance.AcceptQuest();
         return RunStatus.Success;
     }
 
